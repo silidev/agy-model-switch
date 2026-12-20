@@ -70,3 +70,7 @@ You can also change the hotkeys (`F2`, `F3`, `F4`) at the bottom of `agyModelSwi
 ## License
 
 MIT
+
+## More Antigravity Tools
+- Browse all tools in the searchable web catalog: [silidev.github.io](https://silidev.github.io/#antigravity)
+- Curated GitHub index: [agyTools](https://github.com/silidev/agyTools)
