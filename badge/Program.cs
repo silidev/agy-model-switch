@@ -261,25 +261,10 @@ namespace AgyModelBadge
 
         private static void RunArchiveAction(int itemIndex)
         {
-            string scriptPath = ModelSwitcher.ResolveArchiveScriptPath(_configPath);
-            if (string.IsNullOrEmpty(scriptPath))
-            {
-                LogEvent("ARCHIVE_ERR", "Archive-AgyConversation.ps1 not found");
-                return;
-            }
-
-            _form.SetSwitchingIndex(itemIndex);
-            LogEvent("ARCHIVE_START", "hwnd=" + _lastVisibleHwnd);
-
-            bool started = _switcher.TriggerArchive(scriptPath, _lastVisibleHwnd, delegate(SwitchResult res)
-            {
-                CompleteActionResult("ARCHIVE_OK", "ARCHIVE_ERR", res);
-            });
-
-            if (!started)
-            {
-                _form.SetSwitchingIndex(-1);
-            }
+            LogEvent("ARCHIVE_START", "hwnd=" + _lastVisibleHwnd + " hotkey=Ctrl+Alt+A");
+            SwitchResult res = _switcher.SendArchiveHotkey(_lastVisibleHwnd);
+            LogEvent(res.Success ? "ARCHIVE_OK" : "ARCHIVE_ERR", res.Output ?? ("exit=" + res.ExitCode));
+            RefreshNow();
         }
 
         private static void CompleteActionResult(string okTag, string errTag, SwitchResult res)

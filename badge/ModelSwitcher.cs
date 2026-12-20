@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 
@@ -15,6 +16,20 @@ namespace AgyModelBadge
 
     public class ModelSwitcher
     {
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+
+        private const byte VK_CONTROL = 0x11;
+        private const byte VK_MENU = 0x12;
+        private const byte VK_A = 0x41;
+        private const uint KEYEVENTF_KEYUP = 0x0002;
+
         private int _isBusy = 0;
 
         public bool IsBusy
@@ -24,48 +39,59 @@ namespace AgyModelBadge
 
         public static string ResolveScriptPath(string configPath)
         {
-            return ResolveSiblingScript(configPath, "Switch-AgyModel.ps1");
-        }
-
-        public static string ResolveArchiveScriptPath(string configPath)
-        {
-            return ResolveSiblingScript(configPath, "Archive-AgyConversation.ps1");
-        }
-
-        private static string ResolveSiblingScript(string configPath, string fileName)
-        {
             if (!string.IsNullOrEmpty(configPath))
             {
                 string dir = Path.GetDirectoryName(configPath);
                 if (!string.IsNullOrEmpty(dir))
                 {
-                    string candidate = Path.Combine(dir, fileName);
+                    string candidate = Path.Combine(dir, "Switch-AgyModel.ps1");
                     if (File.Exists(candidate)) return candidate;
                 }
             }
 
-            string baseCandidate = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, fileName);
+            string baseCandidate = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Switch-AgyModel.ps1");
             if (File.Exists(baseCandidate)) return baseCandidate;
             return "";
         }
 
-        public bool TriggerArchive(
-            string scriptPath,
-            IntPtr targetHwnd,
-            Action<SwitchResult> onCompleted)
+        public SwitchResult SendArchiveHotkey(IntPtr targetHwnd)
         {
-            if (string.IsNullOrEmpty(scriptPath) || !File.Exists(scriptPath))
-                return false;
-
-            var sb = new StringBuilder();
-            long hwndVal = targetHwnd != IntPtr.Zero ? targetHwnd.ToInt64() : 0;
-            if (hwndVal > 0)
+            var res = new SwitchResult();
+            if (targetHwnd == IntPtr.Zero)
             {
-                sb.Append(" -WindowHandle \"");
-                sb.Append(hwndVal.ToString());
-                sb.Append("\"");
+                res.Success = false;
+                res.ExitCode = -1;
+                res.Output = "No target Antigravity window handle";
+                return res;
             }
-            return RunScriptAsync(scriptPath, sb.ToString(), "agy-archive-conversation.log", "Archive-AgyConversation.ps1", onCompleted);
+
+            try
+            {
+                if (GetForegroundWindow() != targetHwnd)
+                {
+                    SetForegroundWindow(targetHwnd);
+                    Thread.Sleep(40);
+                }
+
+                keybd_event(VK_CONTROL, 0, 0, UIntPtr.Zero);
+                keybd_event(VK_MENU, 0, 0, UIntPtr.Zero);
+                keybd_event(VK_A, 0, 0, UIntPtr.Zero);
+                Thread.Sleep(25);
+                keybd_event(VK_A, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+                keybd_event(VK_MENU, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+                keybd_event(VK_CONTROL, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+
+                res.Success = true;
+                res.ExitCode = 0;
+                res.Output = "OK: sent Ctrl+Alt+A";
+            }
+            catch (Exception ex)
+            {
+                res.Success = false;
+                res.ExitCode = -1;
+                res.Output = ex.Message;
+            }
+            return res;
         }
 
         public bool TriggerSwitch(

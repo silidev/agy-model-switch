@@ -7,8 +7,7 @@ Project code: `AMS`
 - Files:
   - `agyModelSwitch.ahk` — AHK v2 entry point & `#include`able hotkey module (`F2`/`F3`/`F4` scoped to `ahk_exe Antigravity.exe`), also auto-launches `AgyModelBadge.exe` if built.
   - `Switch-AgyModel.ps1` — DPI-aware UIA automation script (direct `MenuItem` click + submenu `RadioButton` hover/click, `-LogFile` UTF-8 no-BOM).
-  - `Archive-AgyConversation.ps1` — DPI-aware UIA helper that archives the active conversation (`More actions` button via `ExpandCollapsePattern.Expand()` → `Archive` `MenuItem` via `InvokePattern.Invoke()` with mouse-click fallback, `-LogFile` UTF-8 no-BOM).
-  - `badge/` (`QuickSwitch.cs`, `ModelSwitcher.cs`, `BadgeConfig.cs`, `UsageTracker.cs`, `AgyUiaTracker.cs`, `BadgeForm.cs`, `Program.cs`) — C# 5 WinForms live model overlay badge (`AgyModelBadge.exe`).
+  - `badge/` (`QuickSwitch.cs`, `ModelSwitcher.cs`, `BadgeConfig.cs`, `UsageTracker.cs`, `AgyUiaTracker.cs`, `BadgeForm.cs`, `Program.cs`) — C# 5 WinForms live model overlay badge (`AgyModelBadge.exe`); `type: "action"` / `"action": "archive"` sends `Ctrl+Alt+A` directly via `keybd_event`.
   - `badge-config.json` — Live-reloaded JSON config (position, colors, font size, opacity, poll interval, quick-switch & `type: "action"` buttons such as `archive`).
   - `build-badge.ps1` — Builds `%LOCALAPPDATA%\agy-model-switch\AgyModelBadge.exe` via `.NET 4.0` `csc.exe`.
   - `tests\Test-BadgeLogic.ps1` — Unit tests for model name parsing, style matching, and bounds calculation.
