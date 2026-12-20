@@ -14,12 +14,21 @@ namespace AgyModelBadge
         private const int WS_EX_NOACTIVATE = 0x08000000;
 
         private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+        private const uint SWP_NOSIZE = 0x0001;
+        private const uint SWP_NOMOVE = 0x0002;
         private const uint SWP_NOACTIVATE = 0x0010;
         private const uint SWP_SHOWWINDOW = 0x0040;
+        private const uint GW_HWNDPREV = 3;
 
         [DllImport("user32.dll")]
         private static extern bool SetWindowPos(
             IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetWindow(IntPtr hWnd, uint uCmd);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindowVisible(IntPtr hWnd);
 
         private string _text = "";
         private Color _bgColor = Color.FromArgb(51, 65, 85);
@@ -65,7 +74,7 @@ namespace AgyModelBadge
             return new Size(textSize.Width + 24, textSize.Height + 10);
         }
 
-        public void UpdateView(string text, BadgeStyle style, Rectangle bounds, double opacity, float fontSize)
+        public bool UpdateView(string text, BadgeStyle style, Rectangle bounds, double opacity, float fontSize, IntPtr targetHwnd)
         {
             EnsureFont(fontSize);
             bool visualChanged =
@@ -82,23 +91,45 @@ namespace AgyModelBadge
             _borderColor = style.BorderColor;
             Opacity = opacity;
 
-            if (boundsChanged)
+            bool zOrderRestored = false;
+            if (!Visible)
+            {
+                if (boundsChanged)
+                {
+                    _lastBounds = bounds;
+                    UpdateRoundedRegion(bounds.Size);
+                }
+                Show();
+                SetWindowPos(Handle, HWND_TOPMOST, bounds.X, bounds.Y, bounds.Width, bounds.Height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+            }
+            else if (boundsChanged)
             {
                 _lastBounds = bounds;
                 UpdateRoundedRegion(bounds.Size);
                 SetWindowPos(Handle, HWND_TOPMOST, bounds.X, bounds.Y, bounds.Width, bounds.Height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
-                if (!Visible) Show();
             }
-            else if (!Visible)
+            else if (!IsWindowVisible(Handle) || (targetHwnd != IntPtr.Zero && !IsAboveWindow(Handle, targetHwnd)))
             {
-                SetWindowPos(Handle, HWND_TOPMOST, bounds.X, bounds.Y, bounds.Width, bounds.Height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
-                Show();
+                SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+                zOrderRestored = true;
             }
 
             if (visualChanged || boundsChanged)
             {
                 Invalidate();
             }
+            return zOrderRestored;
+        }
+
+        private static bool IsAboveWindow(IntPtr badgeHwnd, IntPtr targetHwnd)
+        {
+            IntPtr cur = targetHwnd;
+            for (int i = 0; i < 64 && cur != IntPtr.Zero; i++)
+            {
+                cur = GetWindow(cur, GW_HWNDPREV);
+                if (cur == badgeHwnd) return true;
+            }
+            return false;
         }
 
         public void HideBadge()
@@ -118,7 +149,9 @@ namespace AgyModelBadge
         {
             using (GraphicsPath path = CreateRoundRect(new Rectangle(0, 0, size.Width, size.Height), 12))
             {
+                Region old = Region;
                 Region = new Region(path);
+                if (old != null) old.Dispose();
             }
         }
 

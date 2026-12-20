@@ -266,5 +266,20 @@ namespace AgyModelBadge
             if (y < winRect.Top + 8) y = winRect.Top + 8;
             return new Rectangle(x, y, badgeSize.Width, badgeSize.Height);
         }
+
+        public static bool IsRectInsideWindow(Rectangle btnRect, Rectangle winRect)
+        {
+            if (btnRect.Width <= 0 || btnRect.Height <= 0) return false;
+            if (winRect.Width <= 0 || winRect.Height <= 0) return false;
+            Rectangle overlap = Rectangle.Intersect(btnRect, winRect);
+            return overlap.Width > 0 && overlap.Height > 0;
+        }
+
+        public static bool ShouldHoldLastSnapshot(bool sameWindow, DateTime lastSuccessUtc, DateTime nowUtc, int graceMs)
+        {
+            if (!sameWindow || lastSuccessUtc == DateTime.MinValue || graceMs <= 0) return false;
+            double elapsedMs = (nowUtc - lastSuccessUtc).TotalMilliseconds;
+            return elapsedMs >= 0 && elapsedMs <= graceMs;
+        }
     }
 }

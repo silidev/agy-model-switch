@@ -171,6 +171,27 @@ function Test-ParseAgyUsageJson {
     Assert-Equals "ParseAgyUsage_Claude" 0.95 ([double][AgyModelBadge.UsageLogic]::SelectWeeklyFraction($groups, "Claude Opus"))
 }
 
+function Test-IsRectInsideWindow {
+    $win = New-Object System.Drawing.Rectangle(100, 100, 1000, 700)
+    $inside = New-Object System.Drawing.Rectangle(300, 600, 200, 40)
+    $zero = New-Object System.Drawing.Rectangle(300, 600, 0, 40)
+    $offscreen = New-Object System.Drawing.Rectangle(2000, 600, 200, 40)
+    $partial = New-Object System.Drawing.Rectangle(1050, 600, 200, 40)
+
+    Assert-Equals "RectInside_Valid" $true ([AgyModelBadge.BadgeLogic]::IsRectInsideWindow($inside, $win))
+    Assert-Equals "RectInside_ZeroWidth" $false ([AgyModelBadge.BadgeLogic]::IsRectInsideWindow($zero, $win))
+    Assert-Equals "RectInside_Offscreen" $false ([AgyModelBadge.BadgeLogic]::IsRectInsideWindow($offscreen, $win))
+    Assert-Equals "RectInside_Partial" $true ([AgyModelBadge.BadgeLogic]::IsRectInsideWindow($partial, $win))
+}
+
+function Test-ShouldHoldLastSnapshot {
+    $now = [DateTime]::UtcNow
+    Assert-Equals "Hold_WithinGrace" $true ([AgyModelBadge.BadgeLogic]::ShouldHoldLastSnapshot($true, $now.AddMilliseconds(-800), $now, 1500))
+    Assert-Equals "Hold_ExpiredGrace" $false ([AgyModelBadge.BadgeLogic]::ShouldHoldLastSnapshot($true, $now.AddMilliseconds(-1800), $now, 1500))
+    Assert-Equals "Hold_DifferentWindow" $false ([AgyModelBadge.BadgeLogic]::ShouldHoldLastSnapshot($false, $now.AddMilliseconds(-200), $now, 1500))
+    Assert-Equals "Hold_MinValue" $false ([AgyModelBadge.BadgeLogic]::ShouldHoldLastSnapshot($true, [DateTime]::MinValue, $now, 1500))
+}
+
 Test-ParseModelName
 Test-ResolveStyle
 Test-ComputeBounds
@@ -178,6 +199,8 @@ Test-FormatUsagePercent
 Test-CombineUsageAndModel
 Test-ParseAndSelectQuotaState
 Test-ParseAgyUsageJson
+Test-IsRectInsideWindow
+Test-ShouldHoldLastSnapshot
 
 Write-Output "Tests finished: $($script:Passed) passed, $($script:Failed) failed."
 if ($script:Failed -gt 0) {

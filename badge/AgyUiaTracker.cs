@@ -38,72 +38,98 @@ namespace AgyModelBadge
         [DllImport("user32.dll")]
         private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
 
+        [DllImport("user32.dll")]
+        private static extern bool IsIconic(IntPtr hWnd);
+
+        private IntPtr _lastFgHwnd = IntPtr.Zero;
+        private uint _lastFgPid = 0;
+        private bool _lastIsAntigravity = false;
+
         private IntPtr _cachedHwnd = IntPtr.Zero;
         private AutomationElement _cachedButton = null;
-        private DateTime _lastScanUtc = DateTime.MinValue;
-        private static readonly TimeSpan MinScanInterval = TimeSpan.FromMilliseconds(700);
+        private DateTime _lastFailedScanUtc = DateTime.MinValue;
+        private static readonly TimeSpan FailedScanThrottle = TimeSpan.FromMilliseconds(500);
 
         public bool IsAntigravityForeground(out IntPtr hwnd)
         {
             hwnd = GetForegroundWindow();
-            if (hwnd == IntPtr.Zero) return false;
+            if (hwnd == IntPtr.Zero || IsIconic(hwnd)) return false;
 
             uint pid;
             GetWindowThreadProcessId(hwnd, out pid);
             if (pid == 0) return false;
 
+            if (hwnd == _lastFgHwnd && pid == _lastFgPid)
+            {
+                return _lastIsAntigravity;
+            }
+
+            bool isAgy = false;
             try
             {
                 using (Process p = Process.GetProcessById((int)pid))
                 {
-                    return string.Equals(p.ProcessName, "Antigravity", StringComparison.OrdinalIgnoreCase);
+                    isAgy = string.Equals(p.ProcessName, "Antigravity", StringComparison.OrdinalIgnoreCase);
                 }
             }
             catch
             {
-                return false;
+                isAgy = false;
             }
+
+            _lastFgHwnd = hwnd;
+            _lastFgPid = pid;
+            _lastIsAntigravity = isAgy;
+            return isAgy;
         }
 
         public BadgeSnapshot TryReadSnapshot(IntPtr hwnd)
         {
             var snap = new BadgeSnapshot();
-            if (hwnd == IntPtr.Zero) return snap;
+            if (hwnd == IntPtr.Zero || IsIconic(hwnd)) return snap;
 
             RECT wr;
             if (!GetWindowRect(hwnd, out wr)) return snap;
             snap.WindowRect = new Rectangle(wr.Left, wr.Top, wr.Right - wr.Left, wr.Bottom - wr.Top);
+            if (snap.WindowRect.Width <= 0 || snap.WindowRect.Height <= 0) return snap;
 
             if (hwnd != _cachedHwnd)
             {
                 _cachedHwnd = hwnd;
                 _cachedButton = null;
+                _lastFailedScanUtc = DateTime.MinValue;
             }
 
             if (_cachedButton != null)
             {
-                if (TryReadButton(_cachedButton, snap))
+                if (TryReadButton(_cachedButton, snap.WindowRect, snap))
                     return snap;
                 _cachedButton = null;
+                _lastFailedScanUtc = DateTime.MinValue;
             }
 
             DateTime now = DateTime.UtcNow;
-            if (now - _lastScanUtc < MinScanInterval)
+            if (_lastFailedScanUtc != DateTime.MinValue && (now - _lastFailedScanUtc) < FailedScanThrottle)
                 return snap;
 
-            _lastScanUtc = now;
-            _cachedButton = FindModelButton(hwnd);
-            if (_cachedButton != null)
+            _cachedButton = FindModelButton(hwnd, snap.WindowRect, snap);
+            if (_cachedButton == null)
             {
-                TryReadButton(_cachedButton, snap);
+                _lastFailedScanUtc = now;
+            }
+            else
+            {
+                _lastFailedScanUtc = DateTime.MinValue;
             }
             return snap;
         }
 
-        private static bool TryReadButton(AutomationElement btn, BadgeSnapshot snap)
+        private static bool TryReadButton(AutomationElement btn, Rectangle winRect, BadgeSnapshot snap)
         {
             try
             {
+                if (btn.Current.IsOffscreen) return false;
+
                 string name = btn.Current.Name;
                 string model = BadgeLogic.ParseModelName(name);
                 if (string.IsNullOrEmpty(model)) return false;
@@ -112,8 +138,16 @@ namespace AgyModelBadge
                 if (r.IsEmpty || double.IsInfinity(r.X) || r.Width <= 0 || r.Height <= 0)
                     return false;
 
+                Rectangle btnRect = new Rectangle(
+                    (int)Math.Round(r.X),
+                    (int)Math.Round(r.Y),
+                    (int)Math.Round(r.Width),
+                    (int)Math.Round(r.Height));
+                if (!BadgeLogic.IsRectInsideWindow(btnRect, winRect))
+                    return false;
+
                 snap.ModelName = model;
-                snap.ButtonRect = new Rectangle((int)Math.Round(r.X), (int)Math.Round(r.Y), (int)Math.Round(r.Width), (int)Math.Round(r.Height));
+                snap.ButtonRect = btnRect;
                 snap.IsVisible = true;
                 return true;
             }
@@ -123,7 +157,7 @@ namespace AgyModelBadge
             }
         }
 
-        private static AutomationElement FindModelButton(IntPtr hwnd)
+        private static AutomationElement FindModelButton(IntPtr hwnd, Rectangle winRect, BadgeSnapshot snap)
         {
             try
             {
@@ -138,7 +172,8 @@ namespace AgyModelBadge
                     {
                         string name = b.Current.Name;
                         if (!string.IsNullOrEmpty(name) &&
-                            name.StartsWith("Select model, current:", StringComparison.OrdinalIgnoreCase))
+                            name.StartsWith("Select model, current:", StringComparison.OrdinalIgnoreCase) &&
+                            TryReadButton(b, winRect, snap))
                         {
                             return b;
                         }
