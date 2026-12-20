@@ -7,7 +7,7 @@ Project code: `AMS`
 - Files:
   - `agyModelSwitch.ahk` — AHK v2 entry point & `#include`able hotkey module (`F2`/`F3`/`F4` scoped to `ahk_exe Antigravity.exe`), also auto-launches `AgyModelBadge.exe` if built.
   - `Switch-AgyModel.ps1` — DPI-aware UIA automation script (direct `MenuItem` click + submenu `RadioButton` hover/click, `-LogFile` UTF-8 no-BOM).
-  - `badge/` (`BadgeConfig.cs`, `UsageTracker.cs`, `AgyUiaTracker.cs`, `BadgeForm.cs`, `Program.cs`) — C# 5 WinForms live model overlay badge (`AgyModelBadge.exe`).
+  - `badge/` (`QuickSwitch.cs`, `ModelSwitcher.cs`, `BadgeConfig.cs`, `UsageTracker.cs`, `AgyUiaTracker.cs`, `BadgeForm.cs`, `Program.cs`) — C# 5 WinForms live model overlay badge (`AgyModelBadge.exe`).
   - `badge-config.json` — Live-reloaded JSON config (position, colors, font size, opacity, poll interval).
   - `build-badge.ps1` — Builds `%LOCALAPPDATA%\agy-model-switch\AgyModelBadge.exe` via `.NET 4.0` `csc.exe`.
   - `tests\Test-BadgeLogic.ps1` — Unit tests for model name parsing, style matching, and bounds calculation.
@@ -22,3 +22,4 @@ Project code: `AMS`
 - **UIA running-turn suffix:** While a turn is running, the model button's `Current.Name` appends `". Applies to /btw and messages sent after this turn"`; `BadgeLogic.ParseModelName` strips from `". "` onward.
 - **Usage prefix (`UsageTracker.cs`):** Auto-probes sibling `../antigravity-quota-hook/.state/quota-state.json` (or `~/.gemini/config/plugins/antigravity-quota-hook/.state/quota-state.json`) by file write timestamp, and falls back to background `agy usage --json` polling when missing/stale (`usagePollMinutes`). Selects Gemini vs. Claude/GPT group to match the active model.
 - **Badge reliability (`Program.cs`, `AgyUiaTracker.cs`, `BadgeForm.cs`):** Uses a continuous two-speed watchdog timer (`PollIntervalMs` when Antigravity is foreground, `1000 ms` idle), `1500 ms` transient UIA-miss grace period on the same window, offscreen/bounds filtering for duplicate buttons, Z-order self-healing (`GetWindow`/`GW_HWNDPREV` + `HWND_TOPMOST`), and state-transition logging to `%LOCALAPPDATA%\agy-model-switch\badge.log`.
+- **Per-pixel layered overlay & selective hit-testing (`BadgeForm.cs`, `QuickSwitch.cs`):** Uses `UpdateLayeredWindow` (`WS_EX_LAYERED | WS_EX_NOACTIVATE`) with GDI+ `Graphics.DrawString` (`AntiAliasGridFit`, never `TextRenderer.DrawText` which zeroes alpha on `32bppPArgb` bitmaps). `WM_NCHITTEST` returns `HTCLIENT` only over quick-switch buttons and `HTTRANSPARENT` elsewhere; `WM_MOUSEACTIVATE` returns `MA_NOACTIVATE` so clicking buttons never steals focus from `Antigravity.exe`.

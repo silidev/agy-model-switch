@@ -4,9 +4,10 @@ $testFile = $MyInvocation.MyCommand.Path
 $testFileName = Split-Path -Leaf $testFile
 $repoRoot = Split-Path -Parent (Split-Path -Parent $testFile)
 $badgeConfigCs = Join-Path $repoRoot "badge\BadgeConfig.cs"
+$quickSwitchCs = Join-Path $repoRoot "badge\QuickSwitch.cs"
 $usageTrackerCs = Join-Path $repoRoot "badge\UsageTracker.cs"
 
-Add-Type -Path @($badgeConfigCs, $usageTrackerCs) -ReferencedAssemblies @(
+Add-Type -Path @($quickSwitchCs, $badgeConfigCs, $usageTrackerCs) -ReferencedAssemblies @(
     "System.Drawing.dll",
     "System.Web.Extensions.dll"
 )
@@ -192,6 +193,53 @@ function Test-ShouldHoldLastSnapshot {
     Assert-Equals "Hold_MinValue" $false ([AgyModelBadge.BadgeLogic]::ShouldHoldLastSnapshot($true, [DateTime]::MinValue, $now, 1500))
 }
 
+function Test-QuickSwitchDefaultsAndActive {
+    $cfg = [AgyModelBadge.BadgeConfig]::CreateDefault()
+    Assert-Equals "QuickSwitch_DefaultEnabled" $true $cfg.ShowQuickSwitch
+    Assert-Equals "QuickSwitch_DefaultCount" 4 $cfg.QuickSwitchItems.Count
+    Assert-Equals "QuickSwitch_Item0Type" "label" $cfg.QuickSwitchItems[0].Type
+    Assert-Equals "QuickSwitch_Item0Text" "Flash:" $cfg.QuickSwitchItems[0].Text
+    Assert-Equals "QuickSwitch_Item1Text" "Low" $cfg.QuickSwitchItems[1].Text
+    Assert-Equals "QuickSwitch_Item2Text" "Med" $cfg.QuickSwitchItems[2].Text
+    Assert-Equals "QuickSwitch_Item3Text" "Orchestrator" $cfg.QuickSwitchItems[3].Text
+
+    Assert-Equals "QuickSwitch_LabelNotActive" $false ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[0], "Gemini Helium Low"))
+    Assert-Equals "QuickSwitch_LowActive" $true ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[1], "Gemini Helium Low"))
+    Assert-Equals "QuickSwitch_LowInactiveOnMed" $false ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[1], "Gemini Helium Medium"))
+    Assert-Equals "QuickSwitch_MedActive" $true ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[2], "Gemini Helium Medium"))
+    Assert-Equals "QuickSwitch_OrchActive" $true ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[3], "Orchestrator Gemini Neon Medium"))
+}
+
+function Test-QuickSwitchLayoutAndHitTest {
+    $items = [AgyModelBadge.QuickSwitchLogic]::CreateDefaultItems()
+    $badgeSize = New-Object System.Drawing.Size(140, 28)
+    $measure = [Func[string, bool, System.Drawing.Size]]{
+        param($txt, $isBtn)
+        return New-Object System.Drawing.Size(($txt.Length * 7), 16)
+    }
+    $layout = [AgyModelBadge.QuickSwitchLogic]::ComputeLayout($badgeSize, $items, $measure)
+    Assert-Equals "QuickSwitch_LayoutElemCount" 5 $layout.Elements.Count
+    Assert-Equals "QuickSwitch_BadgeIsNotButton" $false $layout.Elements[0].IsButton
+    Assert-Equals "QuickSwitch_LabelIsNotButton" $false $layout.Elements[1].IsButton
+    Assert-Equals "QuickSwitch_Btn1IsButton" $true $layout.Elements[2].IsButton
+    Assert-Equals "QuickSwitch_TotalWidthGtBadge" $true ($layout.TotalSize.Width -gt 142)
+
+    $badgeCenter = New-Object System.Drawing.Point(50, 14)
+    Assert-Equals "HitTest_BadgeTransparent" -1 ([AgyModelBadge.QuickSwitchLogic]::HitTestButton($layout, $badgeCenter))
+
+    $labelRect = $layout.Elements[1].Bounds
+    $labelCenter = New-Object System.Drawing.Point(($labelRect.X + 4), ($labelRect.Y + 4))
+    Assert-Equals "HitTest_LabelTransparent" -1 ([AgyModelBadge.QuickSwitchLogic]::HitTestButton($layout, $labelCenter))
+
+    $lowRect = $layout.Elements[2].Bounds
+    $lowCenter = New-Object System.Drawing.Point(($lowRect.X + 4), ($lowRect.Y + 4))
+    Assert-Equals "HitTest_LowButton" 1 ([AgyModelBadge.QuickSwitchLogic]::HitTestButton($layout, $lowCenter))
+
+    $orchRect = $layout.Elements[4].Bounds
+    $orchCenter = New-Object System.Drawing.Point(($orchRect.X + 4), ($orchRect.Y + 4))
+    Assert-Equals "HitTest_OrchButton" 3 ([AgyModelBadge.QuickSwitchLogic]::HitTestButton($layout, $orchCenter))
+}
+
 Test-ParseModelName
 Test-ResolveStyle
 Test-ComputeBounds
@@ -201,6 +249,8 @@ Test-ParseAndSelectQuotaState
 Test-ParseAgyUsageJson
 Test-IsRectInsideWindow
 Test-ShouldHoldLastSnapshot
+Test-QuickSwitchDefaultsAndActive
+Test-QuickSwitchLayoutAndHitTest
 
 Write-Output "Tests finished: $($script:Passed) passed, $($script:Failed) failed."
 if ($script:Failed -gt 0) {

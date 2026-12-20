@@ -22,6 +22,7 @@ This tiny script puts your favorites on single keys (only active while Antigravi
 - Live color-coded model overlay badge (`AgyModelBadge.exe` + `badge-config.json`), auto-launched via `agyModelSwitch.ahk`.
 - Weekly remaining quota prefix (e.g. `84% · Flash Low`) prepended before the model name in the badge, with automatic 1-decimal precision below `3%`.
 - Improved badge reliability (two-speed watchdog polling, Z-order self-healing, and transient UIA grace period).
+- Clickable quick-switch buttons (`Flash: [Low] [Med] [Orchestrator]`) rendered directly to the right of the live model badge.
 
 ## Default Hotkeys
 
@@ -85,6 +86,8 @@ In addition to hotkeys, you can display a click-through, color-coded pill right 
    - `usageDecimalThreshold`: shows 1 decimal place below this percentage (default `3.0`, e.g. `2.9%`, `<0.1%`).
    - `usageSeparator`: separator between usage and model name (default `" · "`).
    - `usageStatePath`: optional custom path to `quota-state.json` (auto-detected by default).
+   - `showQuickSwitch`: `true`/`false` to show clickable quick-switch buttons (`Flash: [Low] [Med] [Orchestrator]`) to the right of the badge without stealing focus.
+   - `quickSwitchItems`: list of `{ "type": "label"|"button", "text": "...", "model": "...", "level": "...", "match": "...", "accentColor": "#...", "gapBefore": <px> }` entries.
    - `rules`: list of `{ "match": "...", "label": "...", "bgColor": "#...", "fgColor": "#...", "borderColor": "#...", "prefix": "..." }` entries (`label` overrides the full displayed text when set).
 
 ## Troubleshooting

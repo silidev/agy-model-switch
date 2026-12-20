@@ -39,6 +39,8 @@ namespace AgyModelBadge
         public double UsageDecimalThreshold { get; set; }
         public int UsagePollMinutes { get; set; }
         public string UsageSeparator { get; set; }
+        public bool ShowQuickSwitch { get; set; }
+        public List<QuickSwitchItem> QuickSwitchItems { get; set; }
         public List<BadgeRule> Rules { get; set; }
 
         public static BadgeConfig CreateDefault()
@@ -56,6 +58,8 @@ namespace AgyModelBadge
             cfg.UsageDecimalThreshold = 3.0;
             cfg.UsagePollMinutes = 5;
             cfg.UsageSeparator = " \u00B7 ";
+            cfg.ShowQuickSwitch = true;
+            cfg.QuickSwitchItems = QuickSwitchLogic.CreateDefaultItems();
             cfg.Rules = new List<BadgeRule>
             {
                 NewRule("Orchestrator", "#5B4B8A", "#F8FAFC", "#C4B5FD", "", "Orchestrator"),
@@ -105,6 +109,13 @@ namespace AgyModelBadge
                 if (raw.ContainsKey("usageDecimalThreshold")) cfg.UsageDecimalThreshold = Math.Max(0.0, Math.Min(100.0, Convert.ToDouble(raw["usageDecimalThreshold"])));
                 if (raw.ContainsKey("usagePollMinutes")) cfg.UsagePollMinutes = Math.Max(1, Math.Min(60, Convert.ToInt32(raw["usagePollMinutes"])));
                 if (raw.ContainsKey("usageSeparator") && raw["usageSeparator"] != null) cfg.UsageSeparator = Convert.ToString(raw["usageSeparator"]);
+                if (raw.ContainsKey("showQuickSwitch")) cfg.ShowQuickSwitch = Convert.ToBoolean(raw["showQuickSwitch"]);
+
+                if (raw.ContainsKey("quickSwitchItems") && raw["quickSwitchItems"] is object[])
+                {
+                    var parsedItems = QuickSwitchLogic.ParseItems((object[])raw["quickSwitchItems"]);
+                    if (parsedItems.Count > 0) cfg.QuickSwitchItems = parsedItems;
+                }
 
                 if (raw.ContainsKey("rules") && raw["rules"] is object[])
                 {
@@ -186,7 +197,7 @@ namespace AgyModelBadge
             return def;
         }
 
-        private static bool MatchesAllTokens(string modelName, string matchPattern)
+        public static bool MatchesAllTokens(string modelName, string matchPattern)
         {
             string[] tokens = matchPattern.Split(new char[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
             if (tokens.Length == 0) return false;

@@ -11,6 +11,41 @@
   "usagePollMinutes": 5,
   "usageSeparator": " · ",
   "usageStatePath": "",
+  "showQuickSwitch": true,
+  "quickSwitchItems": [
+    {
+      "type": "label",
+      "text": "Flash:",
+      "gapBefore": 10
+    },
+    {
+      "type": "button",
+      "text": "Low",
+      "model": "Gemini Helium",
+      "level": "Low",
+      "match": "Helium Low",
+      "accentColor": "#94A3B8",
+      "gapBefore": 5
+    },
+    {
+      "type": "button",
+      "text": "Med",
+      "model": "Gemini Helium",
+      "level": "Medium",
+      "match": "Helium Medium",
+      "accentColor": "#93C5FD",
+      "gapBefore": 4
+    },
+    {
+      "type": "button",
+      "text": "Orchestrator",
+      "model": "Orchestrator",
+      "level": "Gemini Neon Medium",
+      "match": "Orchestrator",
+      "accentColor": "#C4B5FD",
+      "gapBefore": 8
+    }
+  ],
   "rules": [
     {
       "match": "Orchestrator",

@@ -37,6 +37,7 @@ namespace AgyModelBadge
         private static BadgeConfig _config;
         private static AgyUiaTracker _tracker;
         private static UsageTracker _usageTracker;
+        private static ModelSwitcher _switcher;
         private static BadgeForm _form;
         private static System.Windows.Forms.Timer _pollTimer;
         private static EventWaitHandle _stopEvent;
@@ -46,6 +47,7 @@ namespace AgyModelBadge
         private static IntPtr _lastVisibleHwnd = IntPtr.Zero;
         private static DateTime _lastSuccessUtc = DateTime.MinValue;
         private static BadgeSnapshot _lastValidSnap = null;
+        private static string _lastModelName = "";
         private static string _lastLoggedState = "";
 
         [STAThread]
@@ -81,7 +83,9 @@ namespace AgyModelBadge
                     _lastConfigWriteUtc = GetWriteTimeUtc(_configPath);
                     _tracker = new AgyUiaTracker();
                     _usageTracker = new UsageTracker();
+                    _switcher = new ModelSwitcher();
                     _form = new BadgeForm();
+                    _form.QuickSwitchClicked += OnQuickSwitchClicked;
 
                     _pollTimer = new System.Windows.Forms.Timer();
                     _pollTimer.Interval = _config.PollIntervalMs;
@@ -187,17 +191,22 @@ namespace AgyModelBadge
                     return;
                 }
 
+                _lastModelName = snap.ModelName;
                 BadgeStyle style = BadgeLogic.ResolveStyle(_config, snap.ModelName);
                 string modelText = BadgeLogic.FormatDisplayText(style, snap.ModelName);
                 string usageText = _usageTracker.GetUsageText(snap.ModelName, _config, _configPath);
                 string displayText = UsageLogic.CombineUsageAndModel(usageText, modelText, _config.UsageSeparator);
                 float fontSize = (float)_config.FontSize;
-                Size badgeSize = _form.MeasureBadge(displayText, fontSize);
+                OverlayLayout layout = _form.MeasureOverlay(
+                    displayText,
+                    fontSize,
+                    _config.ShowQuickSwitch ? _config.QuickSwitchItems : null);
                 Rectangle bounds = BadgeLogic.ComputeBounds(
                     _config.Position, snap.ButtonRect, snap.WindowRect,
-                    badgeSize, _config.OffsetX, _config.OffsetY);
+                    layout.TotalSize, _config.OffsetX, _config.OffsetY);
 
-                bool zOrderRestored = _form.UpdateView(displayText, style, bounds, _config.Opacity, fontSize, fgHwnd);
+                bool zOrderRestored = _form.UpdateView(
+                    displayText, snap.ModelName, style, layout, bounds, _config.Opacity, fontSize, fgHwnd);
                 LogTransition("SHOW", displayText);
                 if (zOrderRestored)
                 {
@@ -214,11 +223,53 @@ namespace AgyModelBadge
             }
         }
 
+        private static void OnQuickSwitchClicked(int itemIndex, QuickSwitchItem item)
+        {
+            if (item == null || _switcher == null || _switcher.IsBusy) return;
+            if (QuickSwitchLogic.IsItemActive(item, _lastModelName)) return;
+
+            string scriptPath = ModelSwitcher.ResolveScriptPath(_configPath);
+            if (string.IsNullOrEmpty(scriptPath))
+            {
+                LogEvent("SWITCH_ERR", "Switch-AgyModel.ps1 not found");
+                return;
+            }
+
+            _form.SetSwitchingIndex(itemIndex);
+            LogEvent("SWITCH_START", item.Model + " " + item.Level);
+
+            bool started = _switcher.TriggerSwitch(scriptPath, item, _lastVisibleHwnd, delegate(SwitchResult res)
+            {
+                try
+                {
+                    if (_form != null && !_form.IsDisposed && _form.IsHandleCreated)
+                    {
+                        _form.BeginInvoke(new Action(delegate
+                        {
+                            _form.SetSwitchingIndex(-1);
+                            LogEvent(res.Success ? "SWITCH_OK" : "SWITCH_ERR", res.Output ?? ("exit=" + res.ExitCode));
+                            RefreshNow();
+                        }));
+                    }
+                }
+                catch
+                {
+                    // Ignore UI shutdown race
+                }
+            });
+
+            if (!started)
+            {
+                _form.SetSwitchingIndex(-1);
+            }
+        }
+
         private static void HideAndClear(string reason)
         {
             _lastValidSnap = null;
             _lastVisibleHwnd = IntPtr.Zero;
             _lastSuccessUtc = DateTime.MinValue;
+            _lastModelName = "";
             _form.HideBadge();
             LogTransition("HIDE (" + reason + ")", reason);
         }
