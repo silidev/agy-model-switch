@@ -8,6 +8,7 @@ namespace AgyModelBadge
     {
         public string Type { get; set; }
         public string Text { get; set; }
+        public string Action { get; set; }
         public string Model { get; set; }
         public string Level { get; set; }
         public string Match { get; set; }
@@ -40,8 +41,23 @@ namespace AgyModelBadge
                 NewLabel("Flash:", 10),
                 NewButton("Low", "Gemini Helium", "Low", "Helium Low", "#94A3B8", 5),
                 NewButton("Med", "Gemini Helium", "Medium", "Helium Medium", "#93C5FD", 4),
-                NewButton("Orchestrator", "Orchestrator", "Gemini Neon Medium", "Orchestrator", "#C4B5FD", 8)
+                NewButton("Orchestrator", "Orchestrator", "Gemini Neon Medium", "Orchestrator", "#C4B5FD", 8),
+                NewAction("Archive", "archive", "#F87171", 8)
             };
+        }
+
+        private static QuickSwitchItem NewAction(string text, string action, string accentColor, int gapBefore)
+        {
+            var item = new QuickSwitchItem();
+            item.Type = "action";
+            item.Text = text;
+            item.Action = action;
+            item.Model = "";
+            item.Level = "";
+            item.Match = "";
+            item.AccentColor = accentColor;
+            item.GapBefore = gapBefore;
+            return item;
         }
 
         private static QuickSwitchItem NewLabel(string text, int gapBefore)
@@ -49,6 +65,7 @@ namespace AgyModelBadge
             var item = new QuickSwitchItem();
             item.Type = "label";
             item.Text = text;
+            item.Action = "";
             item.Model = "";
             item.Level = "";
             item.Match = "";
@@ -63,6 +80,7 @@ namespace AgyModelBadge
             var item = new QuickSwitchItem();
             item.Type = "button";
             item.Text = text;
+            item.Action = "";
             item.Model = model;
             item.Level = level;
             item.Match = match;
@@ -84,6 +102,7 @@ namespace AgyModelBadge
                 var item = new QuickSwitchItem();
                 item.Type = GetString(d, "type", "button");
                 item.Text = GetString(d, "text", "");
+                item.Action = GetString(d, "action", "");
                 item.Model = GetString(d, "model", "");
                 item.Level = GetString(d, "level", "");
                 item.Match = GetString(d, "match", "");
@@ -112,6 +131,13 @@ namespace AgyModelBadge
                 catch { return fallback; }
             }
             return fallback;
+        }
+
+        public static bool IsActionItem(QuickSwitchItem item)
+        {
+            if (item == null) return false;
+            return string.Equals(item.Type, "action", StringComparison.OrdinalIgnoreCase) ||
+                !string.IsNullOrEmpty(item.Action);
         }
 
         public static bool IsItemActive(QuickSwitchItem item, string currentModelName)

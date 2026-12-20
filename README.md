@@ -79,8 +79,8 @@ In addition to hotkeys, you can display a click-through, color-coded pill right 
    - `usageDecimalThreshold`: shows 1 decimal place below this percentage (default `3.0`, e.g. `2.9%`, `<0.1%`).
    - `usageSeparator`: separator between usage and model name (default `" · "`).
    - `usageStatePath`: optional custom path to `quota-state.json` (auto-detected by default).
-   - `showQuickSwitch`: `true`/`false` to show clickable quick-switch buttons (`Flash: [Low] [Med] [Orchestrator]`) to the right of the badge without stealing focus.
-   - `quickSwitchItems`: list of `{ "type": "label"|"button", "text": "...", "model": "...", "level": "...", "match": "...", "accentColor": "#...", "gapBefore": <px> }` entries.
+   - `showQuickSwitch`: `true`/`false` to show clickable quick-switch and action buttons (`Flash: [Low] [Med] [Orchestrator] [Archive]`) to the right of the badge without stealing focus.
+   - `quickSwitchItems`: list of `{ "type": "label"|"button"|"action", "text": "...", "action": "archive", "model": "...", "level": "...", "match": "...", "accentColor": "#...", "gapBefore": <px> }` entries (`"type": "action"` with `"action": "archive"` archives the active conversation via `Archive-AgyConversation.ps1`).
    - `rules`: list of `{ "match": "...", "label": "...", "bgColor": "#...", "fgColor": "#...", "borderColor": "#...", "prefix": "..." }` entries (`label` overrides the full displayed text when set).
 
 ## Troubleshooting

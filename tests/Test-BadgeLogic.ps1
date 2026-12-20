@@ -196,18 +196,24 @@ function Test-ShouldHoldLastSnapshot {
 function Test-QuickSwitchDefaultsAndActive {
     $cfg = [AgyModelBadge.BadgeConfig]::CreateDefault()
     Assert-Equals "QuickSwitch_DefaultEnabled" $true $cfg.ShowQuickSwitch
-    Assert-Equals "QuickSwitch_DefaultCount" 4 $cfg.QuickSwitchItems.Count
+    Assert-Equals "QuickSwitch_DefaultCount" 5 $cfg.QuickSwitchItems.Count
     Assert-Equals "QuickSwitch_Item0Type" "label" $cfg.QuickSwitchItems[0].Type
     Assert-Equals "QuickSwitch_Item0Text" "Flash:" $cfg.QuickSwitchItems[0].Text
     Assert-Equals "QuickSwitch_Item1Text" "Low" $cfg.QuickSwitchItems[1].Text
     Assert-Equals "QuickSwitch_Item2Text" "Med" $cfg.QuickSwitchItems[2].Text
     Assert-Equals "QuickSwitch_Item3Text" "Orchestrator" $cfg.QuickSwitchItems[3].Text
+    Assert-Equals "QuickSwitch_Item4Type" "action" $cfg.QuickSwitchItems[4].Type
+    Assert-Equals "QuickSwitch_Item4Text" "Archive" $cfg.QuickSwitchItems[4].Text
+    Assert-Equals "QuickSwitch_Item4Action" "archive" $cfg.QuickSwitchItems[4].Action
+    Assert-Equals "QuickSwitch_Item4IsAction" $true ([AgyModelBadge.QuickSwitchLogic]::IsActionItem($cfg.QuickSwitchItems[4]))
+    Assert-Equals "QuickSwitch_Item1NotAction" $false ([AgyModelBadge.QuickSwitchLogic]::IsActionItem($cfg.QuickSwitchItems[1]))
 
     Assert-Equals "QuickSwitch_LabelNotActive" $false ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[0], "Gemini Helium Low"))
     Assert-Equals "QuickSwitch_LowActive" $true ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[1], "Gemini Helium Low"))
     Assert-Equals "QuickSwitch_LowInactiveOnMed" $false ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[1], "Gemini Helium Medium"))
     Assert-Equals "QuickSwitch_MedActive" $true ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[2], "Gemini Helium Medium"))
     Assert-Equals "QuickSwitch_OrchActive" $true ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[3], "Orchestrator Gemini Neon Medium"))
+    Assert-Equals "QuickSwitch_ArchiveNeverActive" $false ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[4], "Gemini Helium Low"))
 }
 
 function Test-QuickSwitchLayoutAndHitTest {
@@ -218,10 +224,11 @@ function Test-QuickSwitchLayoutAndHitTest {
         return New-Object System.Drawing.Size(($txt.Length * 7), 16)
     }
     $layout = [AgyModelBadge.QuickSwitchLogic]::ComputeLayout($badgeSize, $items, $measure)
-    Assert-Equals "QuickSwitch_LayoutElemCount" 5 $layout.Elements.Count
+    Assert-Equals "QuickSwitch_LayoutElemCount" 6 $layout.Elements.Count
     Assert-Equals "QuickSwitch_BadgeIsNotButton" $false $layout.Elements[0].IsButton
     Assert-Equals "QuickSwitch_LabelIsNotButton" $false $layout.Elements[1].IsButton
     Assert-Equals "QuickSwitch_Btn1IsButton" $true $layout.Elements[2].IsButton
+    Assert-Equals "QuickSwitch_ArchiveIsButton" $true $layout.Elements[5].IsButton
     Assert-Equals "QuickSwitch_TotalWidthGtBadge" $true ($layout.TotalSize.Width -gt 142)
 
     $badgeCenter = New-Object System.Drawing.Point(50, 14)
@@ -238,6 +245,10 @@ function Test-QuickSwitchLayoutAndHitTest {
     $orchRect = $layout.Elements[4].Bounds
     $orchCenter = New-Object System.Drawing.Point(($orchRect.X + 4), ($orchRect.Y + 4))
     Assert-Equals "HitTest_OrchButton" 3 ([AgyModelBadge.QuickSwitchLogic]::HitTestButton($layout, $orchCenter))
+
+    $archRect = $layout.Elements[5].Bounds
+    $archCenter = New-Object System.Drawing.Point(($archRect.X + 4), ($archRect.Y + 4))
+    Assert-Equals "HitTest_ArchiveButton" 4 ([AgyModelBadge.QuickSwitchLogic]::HitTestButton($layout, $archCenter))
 }
 
 Test-ParseModelName

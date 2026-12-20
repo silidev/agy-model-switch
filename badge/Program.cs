@@ -226,6 +226,16 @@ namespace AgyModelBadge
         private static void OnQuickSwitchClicked(int itemIndex, QuickSwitchItem item)
         {
             if (item == null || _switcher == null || _switcher.IsBusy) return;
+
+            if (QuickSwitchLogic.IsActionItem(item))
+            {
+                if (string.Equals(item.Action, "archive", StringComparison.OrdinalIgnoreCase))
+                {
+                    RunArchiveAction(itemIndex);
+                }
+                return;
+            }
+
             if (QuickSwitchLogic.IsItemActive(item, _lastModelName)) return;
 
             string scriptPath = ModelSwitcher.ResolveScriptPath(_configPath);
@@ -240,27 +250,55 @@ namespace AgyModelBadge
 
             bool started = _switcher.TriggerSwitch(scriptPath, item, _lastVisibleHwnd, delegate(SwitchResult res)
             {
-                try
-                {
-                    if (_form != null && !_form.IsDisposed && _form.IsHandleCreated)
-                    {
-                        _form.BeginInvoke(new Action(delegate
-                        {
-                            _form.SetSwitchingIndex(-1);
-                            LogEvent(res.Success ? "SWITCH_OK" : "SWITCH_ERR", res.Output ?? ("exit=" + res.ExitCode));
-                            RefreshNow();
-                        }));
-                    }
-                }
-                catch
-                {
-                    // Ignore UI shutdown race
-                }
+                CompleteActionResult("SWITCH_OK", "SWITCH_ERR", res);
             });
 
             if (!started)
             {
                 _form.SetSwitchingIndex(-1);
+            }
+        }
+
+        private static void RunArchiveAction(int itemIndex)
+        {
+            string scriptPath = ModelSwitcher.ResolveArchiveScriptPath(_configPath);
+            if (string.IsNullOrEmpty(scriptPath))
+            {
+                LogEvent("ARCHIVE_ERR", "Archive-AgyConversation.ps1 not found");
+                return;
+            }
+
+            _form.SetSwitchingIndex(itemIndex);
+            LogEvent("ARCHIVE_START", "hwnd=" + _lastVisibleHwnd);
+
+            bool started = _switcher.TriggerArchive(scriptPath, _lastVisibleHwnd, delegate(SwitchResult res)
+            {
+                CompleteActionResult("ARCHIVE_OK", "ARCHIVE_ERR", res);
+            });
+
+            if (!started)
+            {
+                _form.SetSwitchingIndex(-1);
+            }
+        }
+
+        private static void CompleteActionResult(string okTag, string errTag, SwitchResult res)
+        {
+            try
+            {
+                if (_form != null && !_form.IsDisposed && _form.IsHandleCreated)
+                {
+                    _form.BeginInvoke(new Action(delegate
+                    {
+                        _form.SetSwitchingIndex(-1);
+                        LogEvent(res.Success ? okTag : errTag, res.Output ?? ("exit=" + res.ExitCode));
+                        RefreshNow();
+                    }));
+                }
+            }
+            catch
+            {
+                // Ignore UI shutdown race
             }
         }
 
