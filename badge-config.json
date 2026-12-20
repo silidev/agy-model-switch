@@ -9,41 +9,47 @@
   "rules": [
     {
       "match": "Orchestrator",
-      "bgColor": "#6D28D9",
-      "fgColor": "#FFFFFF",
+      "label": "Orchestrator",
+      "bgColor": "#5B4B8A",
+      "fgColor": "#F8FAFC",
       "borderColor": "#C4B5FD",
       "prefix": ""
     },
     {
-      "match": "Neon",
-      "bgColor": "#D97706",
-      "fgColor": "#FFFFFF",
-      "borderColor": "#FDE68A",
+      "match": "Helium Low",
+      "label": "Flash Low",
+      "bgColor": "#475569",
+      "fgColor": "#F8FAFC",
+      "borderColor": "#94A3B8",
       "prefix": ""
     },
     {
-      "match": "Carbon",
-      "bgColor": "#1D4ED8",
-      "fgColor": "#FFFFFF",
+      "match": "Helium Medium",
+      "label": "Flash Medium",
+      "bgColor": "#3B6EA5",
+      "fgColor": "#F8FAFC",
       "borderColor": "#93C5FD",
       "prefix": ""
     },
     {
-      "match": "Helium",
-      "bgColor": "#047857",
-      "fgColor": "#FFFFFF",
-      "borderColor": "#6EE7B7",
+      "match": "Neon",
+      "label": "",
+      "bgColor": "#8C6239",
+      "fgColor": "#F8FAFC",
+      "borderColor": "#D6B28D",
       "prefix": ""
     },
     {
-      "match": "Hydrogen",
-      "bgColor": "#047857",
-      "fgColor": "#FFFFFF",
-      "borderColor": "#6EE7B7",
+      "match": "Carbon",
+      "label": "",
+      "bgColor": "#2E4A7D",
+      "fgColor": "#F8FAFC",
+      "borderColor": "#93B4E8",
       "prefix": ""
     },
     {
       "match": "",
+      "label": "",
       "bgColor": "#334155",
       "fgColor": "#F8FAFC",
       "borderColor": "#94A3B8",

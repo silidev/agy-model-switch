@@ -13,6 +13,7 @@ namespace AgyModelBadge
         public string FgColor { get; set; }
         public string BorderColor { get; set; }
         public string Prefix { get; set; }
+        public string Label { get; set; }
     }
 
     public class BadgeStyle
@@ -21,6 +22,7 @@ namespace AgyModelBadge
         public Color FgColor;
         public Color BorderColor;
         public string Prefix;
+        public string Label;
     }
 
     public class BadgeConfig
@@ -46,17 +48,17 @@ namespace AgyModelBadge
             cfg.PollIntervalMs = 350;
             cfg.Rules = new List<BadgeRule>
             {
-                NewRule("Orchestrator", "#6D28D9", "#FFFFFF", "#C4B5FD", ""),
-                NewRule("Neon", "#D97706", "#FFFFFF", "#FDE68A", ""),
-                NewRule("Carbon", "#1D4ED8", "#FFFFFF", "#93C5FD", ""),
-                NewRule("Helium", "#047857", "#FFFFFF", "#6EE7B7", ""),
-                NewRule("Hydrogen", "#047857", "#FFFFFF", "#6EE7B7", ""),
-                NewRule("", "#334155", "#F8FAFC", "#94A3B8", "")
+                NewRule("Orchestrator", "#5B4B8A", "#F8FAFC", "#C4B5FD", "", "Orchestrator"),
+                NewRule("Helium Low", "#475569", "#F8FAFC", "#94A3B8", "", "Flash Low"),
+                NewRule("Helium Medium", "#3B6EA5", "#F8FAFC", "#93C5FD", "", "Flash Medium"),
+                NewRule("Neon", "#8C6239", "#F8FAFC", "#D6B28D", "", ""),
+                NewRule("Carbon", "#2E4A7D", "#F8FAFC", "#93B4E8", "", ""),
+                NewRule("", "#334155", "#F8FAFC", "#94A3B8", "", "")
             };
             return cfg;
         }
 
-        private static BadgeRule NewRule(string match, string bg, string fg, string border, string prefix)
+        private static BadgeRule NewRule(string match, string bg, string fg, string border, string prefix, string label)
         {
             var r = new BadgeRule();
             r.Match = match;
@@ -64,6 +66,7 @@ namespace AgyModelBadge
             r.FgColor = fg;
             r.BorderColor = border;
             r.Prefix = prefix;
+            r.Label = label;
             return r;
         }
 
@@ -114,6 +117,7 @@ namespace AgyModelBadge
                 r.FgColor = d.ContainsKey("fgColor") && d["fgColor"] != null ? Convert.ToString(d["fgColor"]) : "#F8FAFC";
                 r.BorderColor = d.ContainsKey("borderColor") && d["borderColor"] != null ? Convert.ToString(d["borderColor"]) : "#94A3B8";
                 r.Prefix = d.ContainsKey("prefix") && d["prefix"] != null ? Convert.ToString(d["prefix"]) : "";
+                r.Label = d.ContainsKey("label") && d["label"] != null ? Convert.ToString(d["label"]) : "";
                 list.Add(r);
             }
             return list;
@@ -150,8 +154,7 @@ namespace AgyModelBadge
                         if (fallback == null) fallback = r;
                         continue;
                     }
-                    if (!string.IsNullOrEmpty(modelName) &&
-                        modelName.IndexOf(r.Match, StringComparison.OrdinalIgnoreCase) >= 0)
+                    if (!string.IsNullOrEmpty(modelName) && MatchesAllTokens(modelName, r.Match))
                     {
                         return ToStyle(r);
                     }
@@ -164,7 +167,29 @@ namespace AgyModelBadge
             def.FgColor = ColorTranslator.FromHtml("#F8FAFC");
             def.BorderColor = ColorTranslator.FromHtml("#94A3B8");
             def.Prefix = "";
+            def.Label = "";
             return def;
+        }
+
+        private static bool MatchesAllTokens(string modelName, string matchPattern)
+        {
+            string[] tokens = matchPattern.Split(new char[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Length == 0) return false;
+            foreach (string token in tokens)
+            {
+                if (modelName.IndexOf(token, StringComparison.OrdinalIgnoreCase) < 0)
+                    return false;
+            }
+            return true;
+        }
+
+        public static string FormatDisplayText(BadgeStyle style, string modelName)
+        {
+            if (style != null && !string.IsNullOrEmpty(style.Label))
+                return style.Label;
+            if (style != null && !string.IsNullOrEmpty(style.Prefix))
+                return style.Prefix + " " + modelName;
+            return modelName ?? "";
         }
 
         private static BadgeStyle ToStyle(BadgeRule r)
@@ -174,6 +199,7 @@ namespace AgyModelBadge
             s.FgColor = SafeColor(r.FgColor, "#F8FAFC");
             s.BorderColor = SafeColor(r.BorderColor, "#94A3B8");
             s.Prefix = r.Prefix ?? "";
+            s.Label = r.Label ?? "";
             return s;
         }
 

@@ -38,22 +38,29 @@ function Test-ResolveStyle {
     $cfg = [AgyModelBadge.BadgeConfig]::CreateDefault()
 
     $sOrch = [AgyModelBadge.BadgeLogic]::ResolveStyle($cfg, "Orchestrator Gemini Neon Medium")
-    Assert-Equals "ResolveStyle_Orchestrator" ([System.Drawing.ColorTranslator]::FromHtml("#6D28D9").ToArgb()) ($sOrch.BgColor.ToArgb())
+    Assert-Equals "ResolveStyle_Orchestrator" ([System.Drawing.ColorTranslator]::FromHtml("#5B4B8A").ToArgb()) ($sOrch.BgColor.ToArgb())
+    Assert-Equals "FormatDisplayText_Orchestrator" "Orchestrator" ([AgyModelBadge.BadgeLogic]::FormatDisplayText($sOrch, "Orchestrator Gemini Neon Medium"))
+
+    $sHeliumLow = [AgyModelBadge.BadgeLogic]::ResolveStyle($cfg, "Gemini Helium Low")
+    Assert-Equals "ResolveStyle_HeliumLow" ([System.Drawing.ColorTranslator]::FromHtml("#475569").ToArgb()) ($sHeliumLow.BgColor.ToArgb())
+    Assert-Equals "FormatDisplayText_HeliumLow" "Flash Low" ([AgyModelBadge.BadgeLogic]::FormatDisplayText($sHeliumLow, "Gemini Helium Low"))
+
+    $sHeliumLowParens = [AgyModelBadge.BadgeLogic]::ResolveStyle($cfg, "Gemini Helium (Low)")
+    Assert-Equals "FormatDisplayText_HeliumLowParens" "Flash Low" ([AgyModelBadge.BadgeLogic]::FormatDisplayText($sHeliumLowParens, "Gemini Helium (Low)"))
+
+    $sHeliumMed = [AgyModelBadge.BadgeLogic]::ResolveStyle($cfg, "Gemini Helium Medium")
+    Assert-Equals "ResolveStyle_HeliumMedium" ([System.Drawing.ColorTranslator]::FromHtml("#3B6EA5").ToArgb()) ($sHeliumMed.BgColor.ToArgb())
+    Assert-Equals "FormatDisplayText_HeliumMedium" "Flash Medium" ([AgyModelBadge.BadgeLogic]::FormatDisplayText($sHeliumMed, "Gemini Helium Medium"))
 
     $sNeon = [AgyModelBadge.BadgeLogic]::ResolveStyle($cfg, "gemini neon high")
-    Assert-Equals "ResolveStyle_NeonCaseInsensitive" ([System.Drawing.ColorTranslator]::FromHtml("#D97706").ToArgb()) ($sNeon.BgColor.ToArgb())
+    Assert-Equals "ResolveStyle_NeonCaseInsensitive" ([System.Drawing.ColorTranslator]::FromHtml("#8C6239").ToArgb()) ($sNeon.BgColor.ToArgb())
 
     $sCarbon = [AgyModelBadge.BadgeLogic]::ResolveStyle($cfg, "Gemini Carbon High")
-    Assert-Equals "ResolveStyle_Carbon" ([System.Drawing.ColorTranslator]::FromHtml("#1D4ED8").ToArgb()) ($sCarbon.BgColor.ToArgb())
-
-    $sHelium = [AgyModelBadge.BadgeLogic]::ResolveStyle($cfg, "Gemini Helium Low")
-    Assert-Equals "ResolveStyle_Helium" ([System.Drawing.ColorTranslator]::FromHtml("#047857").ToArgb()) ($sHelium.BgColor.ToArgb())
-
-    $sHydrogen = [AgyModelBadge.BadgeLogic]::ResolveStyle($cfg, "Gemini Hydrogen")
-    Assert-Equals "ResolveStyle_Hydrogen" ([System.Drawing.ColorTranslator]::FromHtml("#047857").ToArgb()) ($sHydrogen.BgColor.ToArgb())
+    Assert-Equals "ResolveStyle_Carbon" ([System.Drawing.ColorTranslator]::FromHtml("#2E4A7D").ToArgb()) ($sCarbon.BgColor.ToArgb())
 
     $sFallback = [AgyModelBadge.BadgeLogic]::ResolveStyle($cfg, "Claude Sonnet")
     Assert-Equals "ResolveStyle_Fallback" ([System.Drawing.ColorTranslator]::FromHtml("#334155").ToArgb()) ($sFallback.BgColor.ToArgb())
+    Assert-Equals "FormatDisplayText_Fallback" "Claude Sonnet" ([AgyModelBadge.BadgeLogic]::FormatDisplayText($sFallback, "Claude Sonnet"))
 }
 
 function Test-ComputeBounds {

@@ -77,7 +77,7 @@ In addition to hotkeys, you can display a click-through, color-coded pill right 
 2. Reload your AHK script — `agyModelSwitch.ahk` automatically starts the badge if the `.exe` exists (disable via `AgyModelBadgeEnabled := false`).
 3. Customize position, colors, font size, or opacity anytime in `badge-config.json` (reloads automatically without restarting):
    - `position`: `"right"` (falls back to `"above"` on narrow windows), `"above"`, `"overlay"`, or `"titlebar"`.
-   - `rules`: list of `{ "match": "...", "bgColor": "#...", "fgColor": "#...", "borderColor": "#...", "prefix": "..." }` entries.
+   - `rules`: list of `{ "match": "...", "label": "...", "bgColor": "#...", "fgColor": "#...", "borderColor": "#...", "prefix": "..." }` entries (`label` overrides the full displayed text when set).
 
 ## Troubleshooting
 

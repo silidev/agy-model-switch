@@ -153,9 +153,7 @@ namespace AgyModelBadge
             }
 
             BadgeStyle style = BadgeLogic.ResolveStyle(_config, snap.ModelName);
-            string displayText = string.IsNullOrEmpty(style.Prefix)
-                ? snap.ModelName
-                : style.Prefix + " " + snap.ModelName;
+            string displayText = BadgeLogic.FormatDisplayText(style, snap.ModelName);
             float fontSize = (float)_config.FontSize;
             Size badgeSize = _form.MeasureBadge(displayText, fontSize);
             Rectangle bounds = BadgeLogic.ComputeBounds(
