@@ -5,8 +5,12 @@ Project code: `AMS`
 ## Overview
 - Standalone AutoHotkey v2 + Windows PowerShell 5.1 UI Automation helper for switching Google Antigravity models (including thinking levels) via single hotkeys.
 - Files:
-  - `agyModelSwitch.ahk` — AHK v2 entry point & `#include`able hotkey module (`F2`/`F3`/`F4` scoped to `ahk_exe Antigravity.exe`).
+  - `agyModelSwitch.ahk` — AHK v2 entry point & `#include`able hotkey module (`F2`/`F3`/`F4` scoped to `ahk_exe Antigravity.exe`), also auto-launches `AgyModelBadge.exe` if built.
   - `Switch-AgyModel.ps1` — DPI-aware UIA automation script (direct `MenuItem` click + submenu `RadioButton` hover/click, `-LogFile` UTF-8 no-BOM).
+  - `badge/` (`BadgeConfig.cs`, `AgyUiaTracker.cs`, `BadgeForm.cs`, `Program.cs`) — C# 5 WinForms live model overlay badge (`AgyModelBadge.exe`).
+  - `badge-config.json` — Live-reloaded JSON config (position, colors, font size, opacity, poll interval).
+  - `build-badge.ps1` — Builds `%LOCALAPPDATA%\agy-model-switch\AgyModelBadge.exe` via `.NET 4.0` `csc.exe`.
+  - `tests\Test-BadgeLogic.ps1` — Unit tests for model name parsing, style matching, and bounds calculation.
 
 ## Verified Environment Quirks
 - `Switch-AgyModel.ps1` MUST run with `powershell.exe` (Windows PowerShell 5.1), not `pwsh`, because it relies on .NET Framework `UIAutomationClient`/`UIAutomationTypes`.
@@ -14,3 +18,5 @@ Project code: `AMS`
 - Antigravity's `base-ui` menu needs `Get-StableRect` + `180 ms` hover before `mouse_event` clicks are reliably accepted.
 - Do NOT pipe `*>&1 | Out-File` from AHK around `Switch-AgyModel.ps1`; pass `-LogFile` directly so `try/catch` writes error messages reliably before `exit 1`.
 - Syntax validation: `AutoHotkey64.exe /Validate /ErrorStdOut=UTF-8 agyModelSwitch.ahk`.
+- **`AgyModelBadge.exe`:** Built with `build-badge.ps1` using `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe` (C# 5 syntax only) into `%LOCALAPPDATA%\agy-model-switch\AgyModelBadge.exe` (never commit binaries to the repo). Supports `--config <path>` and `--stop` (via named `EventWaitHandle`).
+- **UIA running-turn suffix:** While a turn is running, the model button's `Current.Name` appends `". Applies to /btw and messages sent after this turn"`; `BadgeLogic.ParseModelName` strips from `". "` onward.

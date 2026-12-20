@@ -1,0 +1,53 @@
+{
+  "enabled": true,
+  "position": "right",
+  "offsetX": 10,
+  "offsetY": 0,
+  "fontSize": 10.5,
+  "opacity": 0.94,
+  "pollIntervalMs": 350,
+  "rules": [
+    {
+      "match": "Orchestrator",
+      "bgColor": "#6D28D9",
+      "fgColor": "#FFFFFF",
+      "borderColor": "#C4B5FD",
+      "prefix": ""
+    },
+    {
+      "match": "Neon",
+      "bgColor": "#D97706",
+      "fgColor": "#FFFFFF",
+      "borderColor": "#FDE68A",
+      "prefix": ""
+    },
+    {
+      "match": "Carbon",
+      "bgColor": "#1D4ED8",
+      "fgColor": "#FFFFFF",
+      "borderColor": "#93C5FD",
+      "prefix": ""
+    },
+    {
+      "match": "Helium",
+      "bgColor": "#047857",
+      "fgColor": "#FFFFFF",
+      "borderColor": "#6EE7B7",
+      "prefix": ""
+    },
+    {
+      "match": "Hydrogen",
+      "bgColor": "#047857",
+      "fgColor": "#FFFFFF",
+      "borderColor": "#6EE7B7",
+      "prefix": ""
+    },
+    {
+      "match": "",
+      "bgColor": "#334155",
+      "fgColor": "#F8FAFC",
+      "borderColor": "#94A3B8",
+      "prefix": ""
+    }
+  ]
+}

@@ -15,6 +15,10 @@ This tiny script puts your favorites on single keys (only active while Antigravi
 - **PowerShell:** Windows PowerShell 5.1 (`powershell.exe`, required for .NET `UIAutomationClient`)
 - **Target app:** Google Antigravity desktop app (`Antigravity.exe`)
 
+## In Testing
+
+- Live color-coded model overlay badge (`AgyModelBadge.exe` + `badge-config.json`), auto-launched via `agyModelSwitch.ahk`.
+
 ## Default Hotkeys
 
 Active only inside `Antigravity.exe`:
@@ -60,6 +64,20 @@ You can also change the hotkeys (`F2`, `F3`, `F4`) at the bottom of `agyModelSwi
 3. It checks for a direct `MenuItem` match first, waits for the layout to stabilize, hovers briefly (`180 ms`), and clicks.
 4. If the model uses a thinking-effort submenu, it hovers over the model row and clicks the matching `RadioButton` (`Low`, `Medium`, etc.).
 5. The mouse cursor is restored right after the click.
+
+## Live Model Overlay Badge (Optional)
+
+In addition to hotkeys, you can display a click-through, color-coded pill right next to Antigravity's model selector so the active model is immediately visible before you send a message (and updates automatically when switching conversations or using the dropdown).
+
+1. Build the badge binary once:
+   ```powershell
+   pwsh -NoProfile -File build-badge.ps1
+   ```
+   This compiles `%LOCALAPPDATA%\agy-model-switch\AgyModelBadge.exe`.
+2. Reload your AHK script — `agyModelSwitch.ahk` automatically starts the badge if the `.exe` exists (disable via `AgyModelBadgeEnabled := false`).
+3. Customize position, colors, font size, or opacity anytime in `badge-config.json` (reloads automatically without restarting):
+   - `position`: `"right"` (falls back to `"above"` on narrow windows), `"above"`, `"overlay"`, or `"titlebar"`.
+   - `rules`: list of `{ "match": "...", "bgColor": "#...", "fgColor": "#...", "borderColor": "#...", "prefix": "..." }` entries.
 
 ## Troubleshooting
 

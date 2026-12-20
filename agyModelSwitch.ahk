@@ -4,11 +4,32 @@
 ; Standalone or `#include`able from your main AHK v2 script.
 ; Update `AgyModelSlots` below whenever new models or thinking levels roll out.
 global AgyModelSwitchScript := A_ScriptDir "\Switch-AgyModel.ps1"
+global AgyModelBadgeEnabled := true
+global AgyModelBadgeExe := EnvGet("LOCALAPPDATA") "\agy-model-switch\AgyModelBadge.exe"
+global AgyModelBadgeConfig := A_ScriptDir "\badge-config.json"
 global AgyModelSlots := Map(
     "1", { label: "Gemini Helium Low",          model: "Gemini Helium", level: "Low" },
     "2", { label: "Gemini Helium Medium",       model: "Gemini Helium", level: "Medium" },
     "3", { label: "Orchestrator (Neon Medium)", model: "Orchestrator",  level: "Gemini Neon Medium" }
 )
+
+EnsureAgyModelBadge() {
+    global AgyModelBadgeEnabled, AgyModelBadgeExe, AgyModelBadgeConfig
+    if !AgyModelBadgeEnabled
+        return
+    if !FileExist(AgyModelBadgeExe)
+        return
+    if ProcessExist("AgyModelBadge.exe")
+        return
+    try {
+        cmd := Format('"{1}" --config "{2}"', AgyModelBadgeExe, AgyModelBadgeConfig)
+        Run(cmd, , "Hide")
+    } catch {
+        ; Ignore badge auto-start errors
+    }
+}
+
+EnsureAgyModelBadge()
 
 SwitchAgyModel(slotKey) {
     global AgyModelSlots, AgyModelSwitchScript
