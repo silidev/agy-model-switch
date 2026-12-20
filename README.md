@@ -2,6 +2,8 @@
 
 One-key model switching (including thinking effort level) for the **Google Antigravity** desktop app on Windows using **AutoHotkey v2** and **Windows UI Automation**.
 
+![Live model overlay badge showing weekly quota next to Antigravity's model selector](docs/screenshot-badge.png)
+
 ## Motivation
 
 In daily work with Antigravity, I mostly switch back and forth between just 2–3 favorite models and thinking levels (for example a fast, cheaper model and a stronger reasoning or orchestrator model). Currently, Antigravity has no built-in way to bind direct keyboard shortcuts to favorite model + thinking level combinations, or to hide unused models — every switch means opening the menu, scanning the list, and hovering into a submenu.
