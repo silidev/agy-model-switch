@@ -18,6 +18,7 @@ This tiny script puts your favorites on single keys (only active while Antigravi
 ## In Testing
 
 - Live color-coded model overlay badge (`AgyModelBadge.exe` + `badge-config.json`), auto-launched via `agyModelSwitch.ahk`.
+- Weekly remaining quota prefix (e.g. `84% · Flash Low`) prepended before the model name in the badge, with automatic 1-decimal precision below `3%`.
 
 ## Default Hotkeys
 
@@ -75,8 +76,12 @@ In addition to hotkeys, you can display a click-through, color-coded pill right 
    ```
    This compiles `%LOCALAPPDATA%\agy-model-switch\AgyModelBadge.exe`.
 2. Reload your AHK script — `agyModelSwitch.ahk` automatically starts the badge if the `.exe` exists (disable via `AgyModelBadgeEnabled := false`).
-3. Customize position, colors, font size, or opacity anytime in `badge-config.json` (reloads automatically without restarting):
+3. Customize position, colors, font size, opacity, or usage display anytime in `badge-config.json` (reloads automatically without restarting):
    - `position`: `"right"` (falls back to `"above"` on narrow windows), `"above"`, `"overlay"`, or `"titlebar"`.
+   - `showUsage`: `true`/`false` to prepend the active model group's weekly remaining quota before the model name (reads `antigravity-quota-hook` state if present, otherwise polls `agy usage --json` in the background every `usagePollMinutes`).
+   - `usageDecimalThreshold`: shows 1 decimal place below this percentage (default `3.0`, e.g. `2.9%`, `<0.1%`).
+   - `usageSeparator`: separator between usage and model name (default `" · "`).
+   - `usageStatePath`: optional custom path to `quota-state.json` (auto-detected by default).
    - `rules`: list of `{ "match": "...", "label": "...", "bgColor": "#...", "fgColor": "#...", "borderColor": "#...", "prefix": "..." }` entries (`label` overrides the full displayed text when set).
 
 ## Troubleshooting

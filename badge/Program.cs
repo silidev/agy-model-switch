@@ -30,6 +30,7 @@ namespace AgyModelBadge
         private static DateTime _lastConfigWriteUtc = DateTime.MinValue;
         private static BadgeConfig _config;
         private static AgyUiaTracker _tracker;
+        private static UsageTracker _usageTracker;
         private static BadgeForm _form;
         private static System.Windows.Forms.Timer _pollTimer;
         private static EventWaitHandle _stopEvent;
@@ -64,6 +65,7 @@ namespace AgyModelBadge
                     _config = BadgeConfig.Load(_configPath);
                     _lastConfigWriteUtc = GetWriteTimeUtc(_configPath);
                     _tracker = new AgyUiaTracker();
+                    _usageTracker = new UsageTracker();
                     _form = new BadgeForm();
 
                     _pollTimer = new System.Windows.Forms.Timer();
@@ -153,7 +155,9 @@ namespace AgyModelBadge
             }
 
             BadgeStyle style = BadgeLogic.ResolveStyle(_config, snap.ModelName);
-            string displayText = BadgeLogic.FormatDisplayText(style, snap.ModelName);
+            string modelText = BadgeLogic.FormatDisplayText(style, snap.ModelName);
+            string usageText = _usageTracker.GetUsageText(snap.ModelName, _config, _configPath);
+            string displayText = UsageLogic.CombineUsageAndModel(usageText, modelText, _config.UsageSeparator);
             float fontSize = (float)_config.FontSize;
             Size badgeSize = _form.MeasureBadge(displayText, fontSize);
             Rectangle bounds = BadgeLogic.ComputeBounds(

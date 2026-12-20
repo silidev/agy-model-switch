@@ -6,6 +6,11 @@
   "fontSize": 10.5,
   "opacity": 0.94,
   "pollIntervalMs": 350,
+  "showUsage": true,
+  "usageDecimalThreshold": 3.0,
+  "usagePollMinutes": 5,
+  "usageSeparator": " · ",
+  "usageStatePath": "",
   "rules": [
     {
       "match": "Orchestrator",

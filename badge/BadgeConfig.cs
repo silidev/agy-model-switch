@@ -34,6 +34,11 @@ namespace AgyModelBadge
         public double FontSize { get; set; }
         public double Opacity { get; set; }
         public int PollIntervalMs { get; set; }
+        public bool ShowUsage { get; set; }
+        public string UsageStatePath { get; set; }
+        public double UsageDecimalThreshold { get; set; }
+        public int UsagePollMinutes { get; set; }
+        public string UsageSeparator { get; set; }
         public List<BadgeRule> Rules { get; set; }
 
         public static BadgeConfig CreateDefault()
@@ -46,6 +51,11 @@ namespace AgyModelBadge
             cfg.FontSize = 10.5;
             cfg.Opacity = 0.94;
             cfg.PollIntervalMs = 350;
+            cfg.ShowUsage = true;
+            cfg.UsageStatePath = "";
+            cfg.UsageDecimalThreshold = 3.0;
+            cfg.UsagePollMinutes = 5;
+            cfg.UsageSeparator = " \u00B7 ";
             cfg.Rules = new List<BadgeRule>
             {
                 NewRule("Orchestrator", "#5B4B8A", "#F8FAFC", "#C4B5FD", "", "Orchestrator"),
@@ -90,6 +100,11 @@ namespace AgyModelBadge
                 if (raw.ContainsKey("fontSize")) cfg.FontSize = Math.Max(7.0, Math.Min(28.0, Convert.ToDouble(raw["fontSize"])));
                 if (raw.ContainsKey("opacity")) cfg.Opacity = Math.Max(0.2, Math.Min(1.0, Convert.ToDouble(raw["opacity"])));
                 if (raw.ContainsKey("pollIntervalMs")) cfg.PollIntervalMs = Math.Max(100, Math.Min(5000, Convert.ToInt32(raw["pollIntervalMs"])));
+                if (raw.ContainsKey("showUsage")) cfg.ShowUsage = Convert.ToBoolean(raw["showUsage"]);
+                if (raw.ContainsKey("usageStatePath") && raw["usageStatePath"] != null) cfg.UsageStatePath = Convert.ToString(raw["usageStatePath"]);
+                if (raw.ContainsKey("usageDecimalThreshold")) cfg.UsageDecimalThreshold = Math.Max(0.0, Math.Min(100.0, Convert.ToDouble(raw["usageDecimalThreshold"])));
+                if (raw.ContainsKey("usagePollMinutes")) cfg.UsagePollMinutes = Math.Max(1, Math.Min(60, Convert.ToInt32(raw["usagePollMinutes"])));
+                if (raw.ContainsKey("usageSeparator") && raw["usageSeparator"] != null) cfg.UsageSeparator = Convert.ToString(raw["usageSeparator"]);
 
                 if (raw.ContainsKey("rules") && raw["rules"] is object[])
                 {
