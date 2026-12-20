@@ -17,13 +17,6 @@ This tiny script puts your favorites on single keys (only active while Antigravi
 - **PowerShell:** Windows PowerShell 5.1 (`powershell.exe`, required for .NET `UIAutomationClient`)
 - **Target app:** Google Antigravity desktop app (`Antigravity.exe`)
 
-## In Testing
-
-- Live color-coded model overlay badge (`AgyModelBadge.exe` + `badge-config.json`), auto-launched via `agyModelSwitch.ahk`.
-- Weekly remaining quota prefix (e.g. `84% · Flash Low`) prepended before the model name in the badge, with automatic 1-decimal precision below `3%`.
-- Improved badge reliability (two-speed watchdog polling, Z-order self-healing, and transient UIA grace period).
-- Clickable quick-switch buttons (`Flash: [Low] [Med] [Orchestrator]`) rendered directly to the right of the live model badge.
-
 ## Default Hotkeys
 
 Active only inside `Antigravity.exe`:
