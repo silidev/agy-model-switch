@@ -84,9 +84,6 @@ In addition to hotkeys, you can display a click-through, color-coded pill right 
    - `rules`: list of `{ "match": "...", "label": "...", "bgColor": "#...", "fgColor": "#...", "borderColor": "#...", "prefix": "..." }` entries (`label` overrides the full displayed text when set).
 4. **Temporarily reposition the bar:** Drag the small grip handle (`⋮⋮`) on the left side of the badge to move the overlay bar for the current session without stealing focus. Double-click the grip to reset it to its configured position.
 
-## In Testing
-- Draggable grip handle (`⋮⋮`) on the left of the overlay badge (temporary session offset, double-click grip to reset).
-
 ## Troubleshooting
 
 - If switching fails, the tooltip shows the error and the last result is written to `%TEMP%\agy-model-switch.log`.
