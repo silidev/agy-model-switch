@@ -90,6 +90,8 @@ namespace AgyModelBadge
         private static extern bool IsWindowVisible(IntPtr hWnd);
 
         public event Action<int, QuickSwitchItem> QuickSwitchClicked;
+        public event Action<int, int> DragMoved;
+        public event Action DragResetRequested;
 
         private string _text = "";
         private string _currentModelName = "";
@@ -107,6 +109,15 @@ namespace AgyModelBadge
         private int _hoverIndex = -1;
         private int _pressedIndex = -1;
         private int _switchingIndex = -1;
+        private bool _gripHover = false;
+        private bool _isDragging = false;
+        private Point _dragStartScreen = Point.Empty;
+        private Point _dragStartFormPos = Point.Empty;
+
+        public bool IsDragging
+        {
+            get { return _isDragging; }
+        }
 
         public BadgeForm()
         {
@@ -141,12 +152,18 @@ namespace AgyModelBadge
             }
             if (m.Msg == WM_NCHITTEST)
             {
+                if (_isDragging)
+                {
+                    m.Result = new IntPtr(HTCLIENT);
+                    return;
+                }
                 int lp = m.LParam.ToInt32();
                 int sx = (short)(lp & 0xFFFF);
                 int sy = (short)((lp >> 16) & 0xFFFF);
                 Point clientPt = PointToClient(new Point(sx, sy));
-                int hit = QuickSwitchLogic.HitTestButton(_layout, clientPt);
-                m.Result = new IntPtr(hit >= 0 ? HTCLIENT : HTTRANSPARENT);
+                bool hitGrip = QuickSwitchLogic.HitTestGrip(_layout, clientPt);
+                int hitBtn = hitGrip ? -1 : QuickSwitchLogic.HitTestButton(_layout, clientPt);
+                m.Result = new IntPtr((hitGrip || hitBtn >= 0) ? HTCLIENT : HTTRANSPARENT);
                 return;
             }
             base.WndProc(ref m);
@@ -256,6 +273,9 @@ namespace AgyModelBadge
 
         public void HideBadge()
         {
+            _isDragging = false;
+            _gripHover = false;
+            Capture = false;
             _hoverIndex = -1;
             _pressedIndex = -1;
             _switchingIndex = -1;
@@ -265,10 +285,26 @@ namespace AgyModelBadge
         protected override void OnMouseMove(MouseEventArgs e)
         {
             base.OnMouseMove(e);
-            int hit = QuickSwitchLogic.HitTestButton(_layout, e.Location);
-            Cursor = hit >= 0 ? Cursors.Hand : Cursors.Default;
-            if (hit != _hoverIndex)
+            if (_isDragging)
             {
+                Point curScreen = Cursor.Position;
+                int nx = _dragStartFormPos.X + (curScreen.X - _dragStartScreen.X);
+                int ny = _dragStartFormPos.Y + (curScreen.Y - _dragStartScreen.Y);
+                if (nx != _lastBounds.X || ny != _lastBounds.Y)
+                {
+                    _lastBounds.X = nx;
+                    _lastBounds.Y = ny;
+                    SetWindowPos(Handle, HWND_TOPMOST, nx, ny, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
+                }
+                return;
+            }
+
+            bool gripHit = QuickSwitchLogic.HitTestGrip(_layout, e.Location);
+            int hit = gripHit ? -1 : QuickSwitchLogic.HitTestButton(_layout, e.Location);
+            Cursor = gripHit ? Cursors.SizeAll : (hit >= 0 ? Cursors.Hand : Cursors.Default);
+            if (gripHit != _gripHover || hit != _hoverIndex)
+            {
+                _gripHover = gripHit;
                 _hoverIndex = hit;
                 if (Visible && _layout != null) RenderLayered();
             }
@@ -277,9 +313,11 @@ namespace AgyModelBadge
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
+            if (_isDragging) return;
             Cursor = Cursors.Default;
-            if (_hoverIndex != -1 || _pressedIndex != -1)
+            if (_gripHover || _hoverIndex != -1 || _pressedIndex != -1)
             {
+                _gripHover = false;
                 _hoverIndex = -1;
                 _pressedIndex = -1;
                 if (Visible && _layout != null) RenderLayered();
@@ -290,6 +328,24 @@ namespace AgyModelBadge
         {
             base.OnMouseDown(e);
             if (e.Button != MouseButtons.Left) return;
+
+            if (QuickSwitchLogic.HitTestGrip(_layout, e.Location))
+            {
+                if (e.Clicks >= 2)
+                {
+                    if (DragResetRequested != null) DragResetRequested();
+                    return;
+                }
+                _isDragging = true;
+                _gripHover = true;
+                _dragStartScreen = Cursor.Position;
+                _dragStartFormPos = new Point(_lastBounds.X, _lastBounds.Y);
+                Capture = true;
+                Cursor = Cursors.SizeAll;
+                if (Visible && _layout != null) RenderLayered();
+                return;
+            }
+
             int hit = QuickSwitchLogic.HitTestButton(_layout, e.Location);
             if (hit != _pressedIndex)
             {
@@ -302,6 +358,22 @@ namespace AgyModelBadge
         {
             base.OnMouseUp(e);
             if (e.Button != MouseButtons.Left) return;
+
+            if (_isDragging)
+            {
+                _isDragging = false;
+                Capture = false;
+                Point curScreen = Cursor.Position;
+                int dx = curScreen.X - _dragStartScreen.X;
+                int dy = curScreen.Y - _dragStartScreen.Y;
+                if ((dx != 0 || dy != 0) && DragMoved != null)
+                {
+                    DragMoved(dx, dy);
+                }
+                if (Visible && _layout != null) RenderLayered();
+                return;
+            }
+
             int hit = QuickSwitchLogic.HitTestButton(_layout, e.Location);
             int downIdx = _pressedIndex;
             _pressedIndex = -1;
@@ -341,6 +413,7 @@ namespace AgyModelBadge
                     using (StringFormat centerFmt = CreateCenteredFormat())
                     using (StringFormat typoFmt = CreateTextFormat())
                     {
+                        DrawGrip(g, _layout.GripRect);
                         DrawPill(g, _layout.BadgeRect, 11, _bgColor, _borderColor, 1.5f);
                         RectangleF badgeTextRect = new RectangleF(
                             _layout.BadgeRect.X, _layout.BadgeRect.Y,
@@ -369,6 +442,34 @@ namespace AgyModelBadge
                 }
 
                 ApplyLayeredBitmap(bmp);
+            }
+        }
+
+        private void DrawGrip(Graphics g, Rectangle bounds)
+        {
+            if (bounds.Width <= 0 || bounds.Height <= 0) return;
+
+            bool active = _isDragging || _gripHover;
+            Color bg = active ? Color.FromArgb(230, 51, 65, 85) : Color.FromArgb(165, 30, 41, 59);
+            Color border = active ? Color.FromArgb(235, 147, 197, 253) : Color.FromArgb(140, 71, 85, 105);
+            Color dotColor = active ? Color.FromArgb(255, 248, 250, 252) : Color.FromArgb(215, 148, 163, 184);
+
+            DrawPill(g, bounds, 6, bg, border, active ? 1.2f : 1.0f);
+
+            const float dotSize = 2.4f;
+            const float colGap = 4.2f;
+            const float rowGap = 4.5f;
+            float cx = bounds.X + bounds.Width / 2f;
+            float cy = bounds.Y + bounds.Height / 2f;
+
+            using (var dotBrush = new SolidBrush(dotColor))
+            {
+                for (int row = -1; row <= 1; row++)
+                {
+                    float dy = cy + row * rowGap - dotSize / 2f;
+                    g.FillEllipse(dotBrush, cx - colGap / 2f - dotSize / 2f, dy, dotSize, dotSize);
+                    g.FillEllipse(dotBrush, cx + colGap / 2f - dotSize / 2f, dy, dotSize, dotSize);
+                }
             }
         }
 

@@ -225,14 +225,21 @@ function Test-QuickSwitchLayoutAndHitTest {
     }
     $layout = [AgyModelBadge.QuickSwitchLogic]::ComputeLayout($badgeSize, $items, $measure)
     Assert-Equals "QuickSwitch_LayoutElemCount" 6 $layout.Elements.Count
+    Assert-Equals "QuickSwitch_GripWidthPositive" $true ($layout.GripRect.Width -gt 0)
+    Assert-Equals "QuickSwitch_GripLeftOfBadge" $true ($layout.GripRect.Right -le $layout.BadgeRect.Left)
     Assert-Equals "QuickSwitch_BadgeIsNotButton" $false $layout.Elements[0].IsButton
     Assert-Equals "QuickSwitch_LabelIsNotButton" $false $layout.Elements[1].IsButton
     Assert-Equals "QuickSwitch_Btn1IsButton" $true $layout.Elements[2].IsButton
     Assert-Equals "QuickSwitch_ArchiveIsButton" $true $layout.Elements[5].IsButton
     Assert-Equals "QuickSwitch_TotalWidthGtBadge" $true ($layout.TotalSize.Width -gt 142)
 
-    $badgeCenter = New-Object System.Drawing.Point(50, 14)
+    $gripCenter = New-Object System.Drawing.Point(($layout.GripRect.X + 4), ($layout.GripRect.Y + 4))
+    Assert-Equals "HitTestGrip_Inside" $true ([AgyModelBadge.QuickSwitchLogic]::HitTestGrip($layout, $gripCenter))
+    Assert-Equals "HitTestGrip_NotButton" -1 ([AgyModelBadge.QuickSwitchLogic]::HitTestButton($layout, $gripCenter))
+
+    $badgeCenter = New-Object System.Drawing.Point(($layout.BadgeRect.X + 20), ($layout.BadgeRect.Y + 10))
     Assert-Equals "HitTest_BadgeTransparent" -1 ([AgyModelBadge.QuickSwitchLogic]::HitTestButton($layout, $badgeCenter))
+    Assert-Equals "HitTestGrip_BadgeFalse" $false ([AgyModelBadge.QuickSwitchLogic]::HitTestGrip($layout, $badgeCenter))
 
     $labelRect = $layout.Elements[1].Bounds
     $labelCenter = New-Object System.Drawing.Point(($labelRect.X + 4), ($labelRect.Y + 4))

@@ -82,6 +82,10 @@ In addition to hotkeys, you can display a click-through, color-coded pill right 
    - `showQuickSwitch`: `true`/`false` to show clickable quick-switch and action buttons (`Flash: [Low] [Med] [Orchestrator] [Archive]`) to the right of the badge without stealing focus.
    - `quickSwitchItems`: list of `{ "type": "label"|"button"|"action", "text": "...", "action": "archive", "model": "...", "level": "...", "match": "...", "accentColor": "#...", "gapBefore": <px> }` entries (`"type": "action"` with `"action": "archive"` sends `Ctrl+Alt+A` to archive the active conversation).
    - `rules`: list of `{ "match": "...", "label": "...", "bgColor": "#...", "fgColor": "#...", "borderColor": "#...", "prefix": "..." }` entries (`label` overrides the full displayed text when set).
+4. **Temporarily reposition the bar:** Drag the small grip handle (`⋮⋮`) on the left side of the badge to move the overlay bar for the current session without stealing focus. Double-click the grip to reset it to its configured position.
+
+## In Testing
+- Draggable grip handle (`⋮⋮`) on the left of the overlay badge (temporary session offset, double-click grip to reset).
 
 ## Troubleshooting
 

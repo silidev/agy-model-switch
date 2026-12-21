@@ -27,6 +27,7 @@ namespace AgyModelBadge
 
     public class OverlayLayout
     {
+        public Rectangle GripRect;
         public Rectangle BadgeRect;
         public List<LayoutElement> Elements;
         public Size TotalSize;
@@ -34,6 +35,9 @@ namespace AgyModelBadge
 
     public static class QuickSwitchLogic
     {
+        public const int GripWidth = 14;
+        public const int GripGapAfter = 4;
+
         public static List<QuickSwitchItem> CreateDefaultItems()
         {
             return new List<QuickSwitchItem>
@@ -158,7 +162,9 @@ namespace AgyModelBadge
 
             int badgeW = Math.Max(1, badgeSize.Width);
             int badgeH = Math.Max(1, badgeSize.Height);
-            layout.BadgeRect = new Rectangle(1, 1, badgeW, badgeH);
+            layout.GripRect = new Rectangle(1, 1, GripWidth, badgeH);
+            int badgeX = 1 + GripWidth + GripGapAfter;
+            layout.BadgeRect = new Rectangle(badgeX, 1, badgeW, badgeH);
 
             var badgeElem = new LayoutElement();
             badgeElem.Item = null;
@@ -168,7 +174,7 @@ namespace AgyModelBadge
             badgeElem.Bounds = layout.BadgeRect;
             layout.Elements.Add(badgeElem);
 
-            int curX = 1 + badgeW;
+            int curX = badgeX + badgeW;
             int maxH = badgeH;
 
             if (items != null)
@@ -204,6 +210,13 @@ namespace AgyModelBadge
 
             layout.TotalSize = new Size(curX + 1, maxH + 2);
             return layout;
+        }
+
+        public static bool HitTestGrip(OverlayLayout layout, Point clientPoint)
+        {
+            if (layout == null || layout.GripRect.Width <= 0 || layout.GripRect.Height <= 0)
+                return false;
+            return layout.GripRect.Contains(clientPoint);
         }
 
         public static int HitTestButton(OverlayLayout layout, Point clientPoint)

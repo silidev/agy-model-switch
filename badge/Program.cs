@@ -49,6 +49,8 @@ namespace AgyModelBadge
         private static BadgeSnapshot _lastValidSnap = null;
         private static string _lastModelName = "";
         private static string _lastLoggedState = "";
+        private static int _dragOffsetX = 0;
+        private static int _dragOffsetY = 0;
 
         [STAThread]
         static void Main(string[] args)
@@ -86,6 +88,8 @@ namespace AgyModelBadge
                     _switcher = new ModelSwitcher();
                     _form = new BadgeForm();
                     _form.QuickSwitchClicked += OnQuickSwitchClicked;
+                    _form.DragMoved += OnDragMoved;
+                    _form.DragResetRequested += OnDragResetRequested;
 
                     _pollTimer = new System.Windows.Forms.Timer();
                     _pollTimer.Interval = _config.PollIntervalMs;
@@ -145,6 +149,7 @@ namespace AgyModelBadge
         private static void RefreshNow()
         {
             if (_isRefreshing) return;
+            if (_form != null && _form.IsDragging) return;
             _isRefreshing = true;
             try
             {
@@ -203,7 +208,7 @@ namespace AgyModelBadge
                     _config.ShowQuickSwitch ? _config.QuickSwitchItems : null);
                 Rectangle bounds = BadgeLogic.ComputeBounds(
                     _config.Position, snap.ButtonRect, snap.WindowRect,
-                    layout.TotalSize, _config.OffsetX, _config.OffsetY);
+                    layout.TotalSize, _config.OffsetX + _dragOffsetX, _config.OffsetY + _dragOffsetY);
 
                 bool zOrderRestored = _form.UpdateView(
                     displayText, snap.ModelName, style, layout, bounds, _config.Opacity, fontSize, fgHwnd);
@@ -221,6 +226,21 @@ namespace AgyModelBadge
             {
                 _isRefreshing = false;
             }
+        }
+
+        private static void OnDragMoved(int dx, int dy)
+        {
+            _dragOffsetX += dx;
+            _dragOffsetY += dy;
+            LogEvent("DRAG_OFFSET", _dragOffsetX + "," + _dragOffsetY);
+        }
+
+        private static void OnDragResetRequested()
+        {
+            _dragOffsetX = 0;
+            _dragOffsetY = 0;
+            LogEvent("DRAG_RESET", "0,0");
+            RefreshNow();
         }
 
         private static void OnQuickSwitchClicked(int itemIndex, QuickSwitchItem item)
