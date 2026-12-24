@@ -31,6 +31,7 @@ namespace AgyModelBadge
         private const uint KEYEVENTF_KEYUP = 0x0002;
 
         private int _isBusy = 0;
+        private readonly MouseLock _mouseLock = new MouseLock();
 
         public bool IsBusy
         {
@@ -136,6 +137,8 @@ namespace AgyModelBadge
             if (Interlocked.CompareExchange(ref _isBusy, 1, 0) != 0)
                 return false;
 
+            _mouseLock.Lock();
+
             ThreadPool.QueueUserWorkItem(delegate
             {
                 var res = new SwitchResult();
@@ -200,6 +203,7 @@ namespace AgyModelBadge
                 }
                 finally
                 {
+                    _mouseLock.Unlock();
                     Interlocked.Exchange(ref _isBusy, 0);
                 }
 

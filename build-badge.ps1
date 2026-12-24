@@ -29,6 +29,7 @@ if ($running) {
 $srcDir = Join-Path $PSScriptRoot "badge"
 $sources = @(
     (Join-Path $srcDir "QuickSwitch.cs"),
+    (Join-Path $srcDir "MouseLock.cs"),
     (Join-Path $srcDir "ModelSwitcher.cs"),
     (Join-Path $srcDir "BadgeConfig.cs"),
     (Join-Path $srcDir "UsageTracker.cs"),
