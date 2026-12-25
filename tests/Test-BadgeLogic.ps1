@@ -258,6 +258,28 @@ function Test-QuickSwitchLayoutAndHitTest {
     Assert-Equals "HitTest_UnpinButton" 4 ([AgyModelBadge.QuickSwitchLogic]::HitTestButton($layout, $unpinCenter))
 }
 
+function Test-ResolveActionHotkey {
+    $unpin = [AgyModelBadge.QuickSwitchLogic]::ResolveActionHotkey("unpin")
+    Assert-Equals "ResolveActionHotkey_UnpinLabel" "Alt+Shift+P" $unpin.Label
+    Assert-Equals "ResolveActionHotkey_UnpinKey" ([byte]0x50) $unpin.Key
+    Assert-Equals "ResolveActionHotkey_UnpinModCount" 2 $unpin.Modifiers.Length
+    Assert-Equals "ResolveActionHotkey_UnpinMod0" ([byte]0x12) $unpin.Modifiers[0]
+    Assert-Equals "ResolveActionHotkey_UnpinMod1" ([byte]0x10) $unpin.Modifiers[1]
+
+    $pin = [AgyModelBadge.QuickSwitchLogic]::ResolveActionHotkey("PIN")
+    Assert-Equals "ResolveActionHotkey_PinLabel" "Alt+Shift+P" $pin.Label
+
+    $archive = [AgyModelBadge.QuickSwitchLogic]::ResolveActionHotkey("archive")
+    Assert-Equals "ResolveActionHotkey_ArchiveLabel" "Ctrl+Alt+A" $archive.Label
+    Assert-Equals "ResolveActionHotkey_ArchiveKey" ([byte]0x41) $archive.Key
+    Assert-Equals "ResolveActionHotkey_ArchiveModCount" 2 $archive.Modifiers.Length
+    Assert-Equals "ResolveActionHotkey_ArchiveMod0" ([byte]0x11) $archive.Modifiers[0]
+    Assert-Equals "ResolveActionHotkey_ArchiveMod1" ([byte]0x12) $archive.Modifiers[1]
+
+    Assert-Equals "ResolveActionHotkey_Unknown" $null ([AgyModelBadge.QuickSwitchLogic]::ResolveActionHotkey("unknown"))
+    Assert-Equals "ResolveActionHotkey_Empty" $null ([AgyModelBadge.QuickSwitchLogic]::ResolveActionHotkey(""))
+}
+
 Test-ParseModelName
 Test-ResolveStyle
 Test-ComputeBounds
@@ -269,6 +291,7 @@ Test-IsRectInsideWindow
 Test-ShouldHoldLastSnapshot
 Test-QuickSwitchDefaultsAndActive
 Test-QuickSwitchLayoutAndHitTest
+Test-ResolveActionHotkey
 
 Write-Output "Tests finished: $($script:Passed) passed, $($script:Failed) failed."
 if ($script:Failed -gt 0) {

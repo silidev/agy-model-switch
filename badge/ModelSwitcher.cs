@@ -25,10 +25,6 @@ namespace AgyModelBadge
         [DllImport("user32.dll")]
         private static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
 
-        private const byte VK_CONTROL = 0x11;
-        private const byte VK_MENU = 0x12;
-        private const byte VK_A = 0x41;
-        private const byte VK_P = 0x50;
         private const uint KEYEVENTF_KEYUP = 0x0002;
 
         private int _isBusy = 0;
@@ -59,20 +55,8 @@ namespace AgyModelBadge
         public SwitchResult SendActionHotkey(IntPtr targetHwnd, string action)
         {
             var res = new SwitchResult();
-            string normalized = (action ?? "").Trim().ToLowerInvariant();
-            byte vkKey;
-            string hotkeyLabel;
-            if (normalized == "archive")
-            {
-                vkKey = VK_A;
-                hotkeyLabel = "Ctrl+Alt+A";
-            }
-            else if (normalized == "unpin" || normalized == "pin")
-            {
-                vkKey = VK_P;
-                hotkeyLabel = "Ctrl+Alt+P";
-            }
-            else
+            ActionHotkey hotkey = QuickSwitchLogic.ResolveActionHotkey(action);
+            if (hotkey == null)
             {
                 res.Success = false;
                 res.ExitCode = -1;
@@ -96,17 +80,21 @@ namespace AgyModelBadge
                     Thread.Sleep(40);
                 }
 
-                keybd_event(VK_CONTROL, 0, 0, UIntPtr.Zero);
-                keybd_event(VK_MENU, 0, 0, UIntPtr.Zero);
-                keybd_event(vkKey, 0, 0, UIntPtr.Zero);
+                for (int i = 0; i < hotkey.Modifiers.Length; i++)
+                {
+                    keybd_event(hotkey.Modifiers[i], 0, 0, UIntPtr.Zero);
+                }
+                keybd_event(hotkey.Key, 0, 0, UIntPtr.Zero);
                 Thread.Sleep(25);
-                keybd_event(vkKey, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
-                keybd_event(VK_MENU, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
-                keybd_event(VK_CONTROL, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+                keybd_event(hotkey.Key, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+                for (int i = hotkey.Modifiers.Length - 1; i >= 0; i--)
+                {
+                    keybd_event(hotkey.Modifiers[i], 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+                }
 
                 res.Success = true;
                 res.ExitCode = 0;
-                res.Output = "OK: sent " + hotkeyLabel;
+                res.Output = "OK: sent " + hotkey.Label;
             }
             catch (Exception ex)
             {

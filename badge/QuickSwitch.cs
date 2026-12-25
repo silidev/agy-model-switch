@@ -33,10 +33,45 @@ namespace AgyModelBadge
         public Size TotalSize;
     }
 
+    public class ActionHotkey
+    {
+        public byte[] Modifiers;
+        public byte Key;
+        public string Label;
+    }
+
     public static class QuickSwitchLogic
     {
         public const int GripWidth = 14;
         public const int GripGapAfter = 4;
+
+        private const byte VK_SHIFT = 0x10;
+        private const byte VK_CONTROL = 0x11;
+        private const byte VK_MENU = 0x12;
+        private const byte VK_A = 0x41;
+        private const byte VK_P = 0x50;
+
+        public static ActionHotkey ResolveActionHotkey(string action)
+        {
+            string normalized = (action ?? "").Trim().ToLowerInvariant();
+            if (normalized == "archive")
+            {
+                var hk = new ActionHotkey();
+                hk.Modifiers = new byte[] { VK_CONTROL, VK_MENU };
+                hk.Key = VK_A;
+                hk.Label = "Ctrl+Alt+A";
+                return hk;
+            }
+            if (normalized == "unpin" || normalized == "pin")
+            {
+                var hk = new ActionHotkey();
+                hk.Modifiers = new byte[] { VK_MENU, VK_SHIFT };
+                hk.Key = VK_P;
+                hk.Label = "Alt+Shift+P";
+                return hk;
+            }
+            return null;
+        }
 
         public static List<QuickSwitchItem> CreateDefaultItems()
         {

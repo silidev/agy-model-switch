@@ -80,7 +80,7 @@ In addition to hotkeys, you can display a click-through, color-coded pill right 
    - `usageSeparator`: separator between usage and model name (default `" · "`).
    - `usageStatePath`: optional custom path to `quota-state.json` (auto-detected by default).
    - `showQuickSwitch`: `true`/`false` to show clickable quick-switch and action buttons (`Flash: [Low] [Med] [Orchestrator] [Unpin]`) to the right of the badge without stealing focus.
-   - `quickSwitchItems`: list of `{ "type": "label"|"button"|"action", "text": "...", "action": "unpin"|"archive", "model": "...", "level": "...", "match": "...", "accentColor": "#...", "gapBefore": <px> }` entries (`"type": "action"` supports `"unpin"` / `"pin"` → `Ctrl+Alt+P` and `"archive"` → `Ctrl+Alt+A`).
+   - `quickSwitchItems`: list of `{ "type": "label"|"button"|"action", "text": "...", "action": "unpin"|"archive", "model": "...", "level": "...", "match": "...", "accentColor": "#...", "gapBefore": <px> }` entries (`"type": "action"` supports `"unpin"` / `"pin"` → `Alt+Shift+P` and `"archive"` → `Ctrl+Alt+A`).
    - `rules`: list of `{ "match": "...", "label": "...", "bgColor": "#...", "fgColor": "#...", "borderColor": "#...", "prefix": "..." }` entries (`label` overrides the full displayed text when set).
 4. **Temporarily reposition the bar:** Drag the small grip handle (`⋮⋮`) on the left side of the badge to move the overlay bar for the current session without stealing focus. Double-click the grip to reset it to its configured position.
 
