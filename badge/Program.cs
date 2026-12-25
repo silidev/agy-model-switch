@@ -249,10 +249,7 @@ namespace AgyModelBadge
 
             if (QuickSwitchLogic.IsActionItem(item))
             {
-                if (string.Equals(item.Action, "archive", StringComparison.OrdinalIgnoreCase))
-                {
-                    RunArchiveAction(itemIndex);
-                }
+                RunAction(item.Action);
                 return;
             }
 
@@ -279,11 +276,11 @@ namespace AgyModelBadge
             }
         }
 
-        private static void RunArchiveAction(int itemIndex)
+        private static void RunAction(string action)
         {
-            LogEvent("ARCHIVE_START", "hwnd=" + _lastVisibleHwnd + " hotkey=Ctrl+Alt+A");
-            SwitchResult res = _switcher.SendArchiveHotkey(_lastVisibleHwnd);
-            LogEvent(res.Success ? "ARCHIVE_OK" : "ARCHIVE_ERR", res.Output ?? ("exit=" + res.ExitCode));
+            LogEvent("ACTION_START", "hwnd=" + _lastVisibleHwnd + " action=" + (action ?? ""));
+            SwitchResult res = _switcher.SendActionHotkey(_lastVisibleHwnd, action);
+            LogEvent(res.Success ? "ACTION_OK" : "ACTION_ERR", res.Output ?? ("exit=" + res.ExitCode));
             RefreshNow();
         }
 

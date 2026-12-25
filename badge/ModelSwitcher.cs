@@ -28,6 +28,7 @@ namespace AgyModelBadge
         private const byte VK_CONTROL = 0x11;
         private const byte VK_MENU = 0x12;
         private const byte VK_A = 0x41;
+        private const byte VK_P = 0x50;
         private const uint KEYEVENTF_KEYUP = 0x0002;
 
         private int _isBusy = 0;
@@ -55,9 +56,30 @@ namespace AgyModelBadge
             return "";
         }
 
-        public SwitchResult SendArchiveHotkey(IntPtr targetHwnd)
+        public SwitchResult SendActionHotkey(IntPtr targetHwnd, string action)
         {
             var res = new SwitchResult();
+            string normalized = (action ?? "").Trim().ToLowerInvariant();
+            byte vkKey;
+            string hotkeyLabel;
+            if (normalized == "archive")
+            {
+                vkKey = VK_A;
+                hotkeyLabel = "Ctrl+Alt+A";
+            }
+            else if (normalized == "unpin" || normalized == "pin")
+            {
+                vkKey = VK_P;
+                hotkeyLabel = "Ctrl+Alt+P";
+            }
+            else
+            {
+                res.Success = false;
+                res.ExitCode = -1;
+                res.Output = "Unsupported action: " + (action ?? "");
+                return res;
+            }
+
             if (targetHwnd == IntPtr.Zero)
             {
                 res.Success = false;
@@ -76,15 +98,15 @@ namespace AgyModelBadge
 
                 keybd_event(VK_CONTROL, 0, 0, UIntPtr.Zero);
                 keybd_event(VK_MENU, 0, 0, UIntPtr.Zero);
-                keybd_event(VK_A, 0, 0, UIntPtr.Zero);
+                keybd_event(vkKey, 0, 0, UIntPtr.Zero);
                 Thread.Sleep(25);
-                keybd_event(VK_A, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+                keybd_event(vkKey, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
                 keybd_event(VK_MENU, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
                 keybd_event(VK_CONTROL, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
 
                 res.Success = true;
                 res.ExitCode = 0;
-                res.Output = "OK: sent Ctrl+Alt+A";
+                res.Output = "OK: sent " + hotkeyLabel;
             }
             catch (Exception ex)
             {

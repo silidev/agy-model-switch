@@ -79,8 +79,8 @@ In addition to hotkeys, you can display a click-through, color-coded pill right 
    - `usageDecimalThreshold`: shows 1 decimal place below this percentage (default `3.0`, e.g. `2.9%`, `<0.1%`).
    - `usageSeparator`: separator between usage and model name (default `" · "`).
    - `usageStatePath`: optional custom path to `quota-state.json` (auto-detected by default).
-   - `showQuickSwitch`: `true`/`false` to show clickable quick-switch and action buttons (`Flash: [Low] [Med] [Orchestrator] [Archive]`) to the right of the badge without stealing focus.
-   - `quickSwitchItems`: list of `{ "type": "label"|"button"|"action", "text": "...", "action": "archive", "model": "...", "level": "...", "match": "...", "accentColor": "#...", "gapBefore": <px> }` entries (`"type": "action"` with `"action": "archive"` sends `Ctrl+Alt+A` to archive the active conversation).
+   - `showQuickSwitch`: `true`/`false` to show clickable quick-switch and action buttons (`Flash: [Low] [Med] [Orchestrator] [Unpin]`) to the right of the badge without stealing focus.
+   - `quickSwitchItems`: list of `{ "type": "label"|"button"|"action", "text": "...", "action": "unpin"|"archive", "model": "...", "level": "...", "match": "...", "accentColor": "#...", "gapBefore": <px> }` entries (`"type": "action"` supports `"unpin"` / `"pin"` → `Ctrl+Alt+P` and `"archive"` → `Ctrl+Alt+A`).
    - `rules`: list of `{ "match": "...", "label": "...", "bgColor": "#...", "fgColor": "#...", "borderColor": "#...", "prefix": "..." }` entries (`label` overrides the full displayed text when set).
 4. **Temporarily reposition the bar:** Drag the small grip handle (`⋮⋮`) on the left side of the badge to move the overlay bar for the current session without stealing focus. Double-click the grip to reset it to its configured position.
 

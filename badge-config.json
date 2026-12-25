@@ -47,9 +47,9 @@
     },
     {
       "type": "action",
-      "text": "Archive",
-      "action": "archive",
-      "accentColor": "#F87171",
+      "text": "Unpin",
+      "action": "unpin",
+      "accentColor": "#FBBF24",
       "gapBefore": 8
     }
   ],
