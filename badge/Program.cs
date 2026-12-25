@@ -255,17 +255,10 @@ namespace AgyModelBadge
 
             if (QuickSwitchLogic.IsItemActive(item, _lastModelName)) return;
 
-            string scriptPath = ModelSwitcher.ResolveScriptPath(_configPath);
-            if (string.IsNullOrEmpty(scriptPath))
-            {
-                LogEvent("SWITCH_ERR", "Switch-AgyModel.ps1 not found");
-                return;
-            }
-
             _form.SetSwitchingIndex(itemIndex);
             LogEvent("SWITCH_START", item.Model + " " + item.Level);
 
-            bool started = _switcher.TriggerSwitch(scriptPath, item, _lastVisibleHwnd, delegate(SwitchResult res)
+            bool started = _switcher.TriggerSwitch("", item, _lastVisibleHwnd, delegate(SwitchResult res)
             {
                 CompleteActionResult("SWITCH_OK", "SWITCH_ERR", res);
             });

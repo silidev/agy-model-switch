@@ -123,30 +123,40 @@ namespace AgyModelBadge
             IntPtr targetHwnd,
             Action<SwitchResult> onCompleted)
         {
-            if (string.IsNullOrEmpty(scriptPath) || !File.Exists(scriptPath) || item == null)
+            if (item == null) return false;
+            if (Interlocked.CompareExchange(ref _isBusy, 1, 0) != 0)
                 return false;
 
             string model = item.Model ?? "";
             string level = item.Level ?? "";
-            long hwndVal = targetHwnd != IntPtr.Zero ? targetHwnd.ToInt64() : 0;
 
-            var sb = new StringBuilder();
-            sb.Append(" -ModelName \"");
-            sb.Append(model.Replace("\"", "\\\""));
-            sb.Append("\"");
-            if (!string.IsNullOrEmpty(level))
+            ThreadPool.QueueUserWorkItem(delegate
             {
-                sb.Append(" -Level \"");
-                sb.Append(level.Replace("\"", "\\\""));
-                sb.Append("\"");
-            }
-            if (hwndVal > 0)
-            {
-                sb.Append(" -WindowHandle \"");
-                sb.Append(hwndVal.ToString());
-                sb.Append("\"");
-            }
-            return RunScriptAsync(scriptPath, sb.ToString(), "agy-model-switch.log", "Switch-AgyModel.ps1", onCompleted);
+                SwitchResult res;
+                try
+                {
+                    res = DirectUiaSwitcher.Switch(targetHwnd, model, level, _mouseLock);
+                }
+                catch (Exception ex)
+                {
+                    res = new SwitchResult();
+                    res.Success = false;
+                    res.ExitCode = -1;
+                    res.Output = "ERR:" + ex.Message;
+                }
+                finally
+                {
+                    _mouseLock.Unlock();
+                    Interlocked.Exchange(ref _isBusy, 0);
+                }
+
+                if (onCompleted != null)
+                {
+                    onCompleted(res);
+                }
+            });
+
+            return true;
         }
 
         private bool RunScriptAsync(
