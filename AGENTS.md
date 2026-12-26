@@ -2,6 +2,8 @@
 
 Project code: `AMS`
 
+User alias: "die Buttons" = the overlay quick-switch/action buttons (`AgyModelBadge.exe`, not part of Antigravity itself). Current set: `Flash: [Low] [Med] [Orchestrator] [Sonnet] [Archive]`; Sonnet = model `Claude Sonnet 5.5` + level `Medium` (update `badge-config.json` + `QuickSwitch.cs` defaults when the version changes). Pin/Unpin is no longer used.
+
 ## Overview
 - Standalone AutoHotkey v2 + Windows PowerShell 5.1 UI Automation helper for switching Google Antigravity models (including thinking levels) via single hotkeys.
 - Files:

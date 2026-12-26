@@ -81,7 +81,8 @@ namespace AgyModelBadge
                 NewButton("Low", "Gemini Helium", "Low", "Helium Low", "#94A3B8", 5),
                 NewButton("Med", "Gemini Helium", "Medium", "Helium Medium", "#93C5FD", 4),
                 NewButton("Orchestrator", "Orchestrator", "Gemini Neon Medium", "Orchestrator", "#C4B5FD", 8),
-                NewAction("Unpin", "unpin", "#FBBF24", 8)
+                NewButton("Sonnet", "Claude Sonnet 5.5", "Medium", "Sonnet", "#FDBA74", 8),
+                NewAction("Archive", "archive", "#FBBF24", 8)
             };
         }
 

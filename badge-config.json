@@ -46,9 +46,18 @@
       "gapBefore": 8
     },
     {
+      "type": "button",
+      "text": "Sonnet",
+      "model": "Claude Sonnet 5.5",
+      "level": "Medium",
+      "match": "Sonnet",
+      "accentColor": "#FDBA74",
+      "gapBefore": 8
+    },
+    {
       "type": "action",
-      "text": "Unpin",
-      "action": "unpin",
+      "text": "Archive",
+      "action": "archive",
       "accentColor": "#FBBF24",
       "gapBefore": 8
     }

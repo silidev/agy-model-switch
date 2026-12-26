@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 
 $testFile = $MyInvocation.MyCommand.Path
 $testFileName = Split-Path -Leaf $testFile
@@ -196,16 +196,18 @@ function Test-ShouldHoldLastSnapshot {
 function Test-QuickSwitchDefaultsAndActive {
     $cfg = [AgyModelBadge.BadgeConfig]::CreateDefault()
     Assert-Equals "QuickSwitch_DefaultEnabled" $true $cfg.ShowQuickSwitch
-    Assert-Equals "QuickSwitch_DefaultCount" 5 $cfg.QuickSwitchItems.Count
+    Assert-Equals "QuickSwitch_DefaultCount" 6 $cfg.QuickSwitchItems.Count
     Assert-Equals "QuickSwitch_Item0Type" "label" $cfg.QuickSwitchItems[0].Type
     Assert-Equals "QuickSwitch_Item0Text" "Flash:" $cfg.QuickSwitchItems[0].Text
     Assert-Equals "QuickSwitch_Item1Text" "Low" $cfg.QuickSwitchItems[1].Text
     Assert-Equals "QuickSwitch_Item2Text" "Med" $cfg.QuickSwitchItems[2].Text
     Assert-Equals "QuickSwitch_Item3Text" "Orchestrator" $cfg.QuickSwitchItems[3].Text
-    Assert-Equals "QuickSwitch_Item4Type" "action" $cfg.QuickSwitchItems[4].Type
-    Assert-Equals "QuickSwitch_Item4Text" "Unpin" $cfg.QuickSwitchItems[4].Text
-    Assert-Equals "QuickSwitch_Item4Action" "unpin" $cfg.QuickSwitchItems[4].Action
-    Assert-Equals "QuickSwitch_Item4IsAction" $true ([AgyModelBadge.QuickSwitchLogic]::IsActionItem($cfg.QuickSwitchItems[4]))
+    Assert-Equals "QuickSwitch_Item4Text" "Sonnet" $cfg.QuickSwitchItems[4].Text
+    Assert-Equals "QuickSwitch_Item5Type" "action" $cfg.QuickSwitchItems[5].Type
+    Assert-Equals "QuickSwitch_Item5Text" "Archive" $cfg.QuickSwitchItems[5].Text
+    Assert-Equals "QuickSwitch_Item5Action" "archive" $cfg.QuickSwitchItems[5].Action
+    Assert-Equals "QuickSwitch_Item5IsAction" $true ([AgyModelBadge.QuickSwitchLogic]::IsActionItem($cfg.QuickSwitchItems[5]))
+    Assert-Equals "QuickSwitch_SonnetActive" $true ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[4], "Claude Sonnet 5.5 Medium"))
     Assert-Equals "QuickSwitch_Item1NotAction" $false ([AgyModelBadge.QuickSwitchLogic]::IsActionItem($cfg.QuickSwitchItems[1]))
 
     Assert-Equals "QuickSwitch_LabelNotActive" $false ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[0], "Gemini Helium Low"))
@@ -213,7 +215,7 @@ function Test-QuickSwitchDefaultsAndActive {
     Assert-Equals "QuickSwitch_LowInactiveOnMed" $false ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[1], "Gemini Helium Medium"))
     Assert-Equals "QuickSwitch_MedActive" $true ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[2], "Gemini Helium Medium"))
     Assert-Equals "QuickSwitch_OrchActive" $true ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[3], "Orchestrator Gemini Neon Medium"))
-    Assert-Equals "QuickSwitch_UnpinNeverActive" $false ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[4], "Gemini Helium Low"))
+    Assert-Equals "QuickSwitch_ArchiveNeverActive" $false ([AgyModelBadge.QuickSwitchLogic]::IsItemActive($cfg.QuickSwitchItems[5], "Gemini Helium Low"))
 }
 
 function Test-QuickSwitchLayoutAndHitTest {
@@ -224,13 +226,13 @@ function Test-QuickSwitchLayoutAndHitTest {
         return New-Object System.Drawing.Size(($txt.Length * 7), 16)
     }
     $layout = [AgyModelBadge.QuickSwitchLogic]::ComputeLayout($badgeSize, $items, $measure)
-    Assert-Equals "QuickSwitch_LayoutElemCount" 6 $layout.Elements.Count
+    Assert-Equals "QuickSwitch_LayoutElemCount" 7 $layout.Elements.Count
     Assert-Equals "QuickSwitch_GripWidthPositive" $true ($layout.GripRect.Width -gt 0)
     Assert-Equals "QuickSwitch_GripLeftOfBadge" $true ($layout.GripRect.Right -le $layout.BadgeRect.Left)
     Assert-Equals "QuickSwitch_BadgeIsNotButton" $false $layout.Elements[0].IsButton
     Assert-Equals "QuickSwitch_LabelIsNotButton" $false $layout.Elements[1].IsButton
     Assert-Equals "QuickSwitch_Btn1IsButton" $true $layout.Elements[2].IsButton
-    Assert-Equals "QuickSwitch_UnpinIsButton" $true $layout.Elements[5].IsButton
+    Assert-Equals "QuickSwitch_ArchiveIsButton" $true $layout.Elements[6].IsButton
     Assert-Equals "QuickSwitch_TotalWidthGtBadge" $true ($layout.TotalSize.Width -gt 142)
 
     $gripCenter = New-Object System.Drawing.Point(($layout.GripRect.X + 4), ($layout.GripRect.Y + 4))
@@ -253,9 +255,9 @@ function Test-QuickSwitchLayoutAndHitTest {
     $orchCenter = New-Object System.Drawing.Point(($orchRect.X + 4), ($orchRect.Y + 4))
     Assert-Equals "HitTest_OrchButton" 3 ([AgyModelBadge.QuickSwitchLogic]::HitTestButton($layout, $orchCenter))
 
-    $unpinRect = $layout.Elements[5].Bounds
+    $unpinRect = $layout.Elements[6].Bounds
     $unpinCenter = New-Object System.Drawing.Point(($unpinRect.X + 4), ($unpinRect.Y + 4))
-    Assert-Equals "HitTest_UnpinButton" 4 ([AgyModelBadge.QuickSwitchLogic]::HitTestButton($layout, $unpinCenter))
+    Assert-Equals "HitTest_ArchiveButton" 5 ([AgyModelBadge.QuickSwitchLogic]::HitTestButton($layout, $unpinCenter))
 }
 
 function Test-ResolveActionHotkey {
